@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>換車財務顧問 — 通用版</title>
+<style>
+:root{
+  --blue:#1D4ED8;--blue-l:#EFF6FF;--blue-b:#BFDBFE;
+  --grn:#15803D;--grn-l:#F0FDF4;--grn-b:#BBF7D0;
+  --red:#B91C1C;--red-l:#FEF2F2;--red-b:#FECACA;
+  --amber:#92400E;--amber-l:#FFFBEB;--amber-b:#FDE68A;
+  --pur:#6D28D9;--pur-l:#F5F3FF;--pur-b:#DDD6FE;
+  --ink:#0F172A;--body:#1E293B;--muted:#64748B;--faint:#94A3B8;
+  --border:#E2E8F0;--bg:#F8FAFC;--card:#FFF;
+  --navy:#0F1E35;
+  --f:'system-ui','PingFang TC','Microsoft JhengHei',sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--f);background:var(--bg);color:var(--body);font-size:16px;line-height:1.7}
+
+/* ── HEADER ── */
+.site-header{background:var(--navy);color:#fff;padding:20px 24px 18px;position:sticky;top:0;z-index:100}
+.site-header h1{font-size:20px;font-weight:800;letter-spacing:.3px}
+.site-header p{font-size:13px;color:#4B6082;margin-top:3px}
+
+/* ── STEPS NAV ── */
+.steps-nav{display:flex;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;position:sticky;top:60px;z-index:90}
+.steps-nav::-webkit-scrollbar{display:none}
+.step-tab{display:flex;align-items:center;gap:8px;padding:13px 20px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s;flex-shrink:0}
+.step-tab:hover{color:var(--blue)}
+.step-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.step-tab.done{color:var(--grn)}
+.step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--border);color:var(--muted);flex-shrink:0;transition:all .2s}
+.step-tab.active .step-num{background:var(--blue);color:#fff}
+.step-tab.done .step-num{background:var(--grn);color:#fff}
+
+/* ── MAIN ── */
+.main{max-width:980px;margin:0 auto;padding:32px 20px 60px}
+
+/* ── SECTION ── */
+.section{display:none}
+.section.active{display:block}
+
+/* ── CARD ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px}
+.card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.card-header h2{font-size:17px;font-weight:700;color:var(--ink)}
+.card-header p{font-size:13px;color:var(--muted);margin-top:2px}
+.card-icon{font-size:20px;flex-shrink:0}
+.card-body{padding:20px}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select{padding:10px 13px;border:1.5px solid var(--border);border-radius:8px;font-size:15px;font-family:var(--f);color:var(--ink);background:#fff;transition:border-color .15s;outline:none}
+.field input:focus,.field select:focus{border-color:var(--blue)}
+.field .hint{font-size:12px;color:var(--faint)}
+
+/* 滑桿 */
+input[type=range]{width:100%;height:5px;border-radius:3px;cursor:pointer}
+
+/* 車況按鈕 */
+.condition-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cond-btn{padding:10px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;text-align:center;transition:all .15s;background:#fff;font-family:var(--f)}
+.cond-btn:hover{border-color:var(--blue);color:var(--blue)}
+.cond-btn.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* 動力類型 */
+.power-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.power-btn{padding:12px 10px;border:1.5px solid var(--border);border-radius:8px;text-align:center;cursor:pointer;transition:all .15s;background:#fff;font-family:var(--f)}
+.power-btn:hover{border-color:var(--blue)}
+.power-btn.sel{border-color:var(--blue);background:var(--blue-l)}
+.power-btn .pb-icon{font-size:22px;margin-bottom:4px}
+.power-btn .pb-name{font-size:14px;font-weight:700;color:var(--ink)}
+.power-btn .pb-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.power-btn.sel .pb-name{color:var(--blue)}
+
+/* 行動按鈕 */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:8px;border:none;font-size:15px;font-weight:700;font-family:var(--f);cursor:pointer;transition:all .15s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#1E40AF}
+.btn-outline{background:#fff;border:1.5px solid var(--border);color:var(--body)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-grn{background:var(--grn);color:#fff}
+.btn-row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+/* 估值結果 */
+.valuation-result{background:var(--navy);border-radius:var(--r);padding:24px;margin-bottom:16px;color:#fff}
+.val-main{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:18px}
+.val-item .vl{font-size:10px;font-weight:700;color:#4B6082;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.val-item .vv{font-size:28px;font-weight:800;line-height:1}
+.val-item .vs{font-size:12px;color:#4B6082;margin-top:3px}
+.val-factors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vf{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:10px 12px;text-align:center}
+.vf-k{font-size:10px;color:#4B6082;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.vf-v{font-size:15px;font-weight:700}
+
+/* KPI row */
+.krow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.kc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kb::before{background:var(--blue)} .kb .kv{color:var(--blue)}
+.ko::before{background:var(--amber)} .ko .kv{color:var(--amber)}
+.kg::before{background:var(--grn)} .kg .kv{color:var(--grn)}
+.kr::before{background:var(--red)} .kr .kv{color:var(--red)}
+.kp::before{background:var(--pur)} .kp .kv{color:var(--pur)}
+.km::before{background:var(--muted)} .km .kv{color:var(--muted)}
+.kl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.kv{font-size:22px;font-weight:800;line-height:1}
+.ks{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* 比較表 */
+.compare-table{width:100%;border-collapse:collapse;font-size:15px}
+.compare-table th{padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;text-align:right}
+.compare-table th:first-child{text-align:left}
+.compare-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.compare-table td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table tr:nth-child(even) td{background:#FAFBFD}
+.compare-table .tot td{background:var(--navy);color:#fff;font-weight:700}
+.compare-table .sub td{background:#F1F5F9;font-weight:700}
+.pos{color:var(--grn);font-weight:700} .neg{color:var(--red);font-weight:700}
+
+/* 三方案對比 */
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+.plan-card{border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.plan-card .ph{padding:12px 16px;font-size:14px;font-weight:700;color:#fff}
+.plan-card .pb{padding:16px}
+.plan-card .big{font-size:32px;font-weight:800;line-height:1;margin:4px 0 3px}
+.plan-card .sub{font-size:12px;color:var(--muted)}
+.plan-card .items{margin-top:12px;display:flex;flex-direction:column;gap:5px}
+.plan-card .pi{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px solid var(--border)}
+.plan-card .pi:last-child{border-bottom:none}
+.plan-card .pk{color:var(--muted)} .plan-card .pv{font-weight:700}
+
+/* ib */
+.ib{padding:12px 16px;border-radius:8px;font-size:14px;line-height:1.6;font-weight:500;margin:12px 0}
+.ib.blue{background:var(--blue-l);border-left:3px solid var(--blue);color:#1E3A8A}
+.ib.grn{background:var(--grn-l);border-left:3px solid var(--grn);color:#14532D}
+.ib.warn{background:var(--amber-l);border-left:3px solid var(--amber);color:var(--amber)}
+.ib.red{background:var(--red-l);border-left:3px solid var(--red);color:#7F1D1D}
+
+/* 蝴蝶圖 */
+.butterfly{display:grid;grid-template-columns:100px 1fr 10px 1fr 100px;align-items:center;gap:6px;margin-bottom:14px}
+.bf-label{font-size:14px;font-weight:700;color:var(--ink);text-align:center}
+.bf-num-l{font-size:16px;font-weight:800;color:#B45309;text-align:right}
+.bf-num-r{font-size:16px;font-weight:800;color:var(--blue);text-align:left}
+.bf-bar{height:34px;background:#F1F5F9;border-radius:6px;overflow:hidden;position:relative}
+.bf-fill-l{position:absolute;right:0;top:0;bottom:0;background:#B45309;border-radius:6px 0 0 6px;min-width:3px;transition:width .4s ease}
+.bf-fill-r{position:absolute;left:0;top:0;bottom:0;background:var(--blue);border-radius:0 6px 6px 0;min-width:3px;transition:width .4s ease}
+.bf-sep{width:2px;height:34px;background:var(--border);margin:0 auto}
+.bf-diff{grid-column:1/-1;text-align:center;font-size:13px;font-weight:700;margin-top:-6px}
+
+/* 進度指示 */
+.progress-bar{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.pb-step{display:flex;align-items:center;gap:0;flex:1}
+.pb-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid var(--border);background:#fff;color:var(--muted);flex-shrink:0;transition:all .3s;z-index:1}
+.pb-dot.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.pb-dot.done{background:var(--grn);border-color:var(--grn);color:#fff}
+.pb-line{flex:1;height:2px;background:var(--border);transition:background .3s}
+.pb-line.done{background:var(--grn)}
+.pb-text{font-size:12px;font-weight:600;color:var(--muted);text-align:center;margin-top:5px;white-space:nowrap}
+
+/* EV顯示控制 */
+.ev-only{display:none}
+.fuel-only{display:block}
+.show-ev .ev-only{display:block}
+.show-ev .fuel-only{display:none}
+.show-both .ev-only{display:block}
+.show-both .fuel-only{display:block}
+
+@media(max-width:700px){
+  .form-grid,.form-grid-3,.krow,.three-col,.val-main,.val-factors{grid-template-columns:1fr 1fr}
+  .power-btns,.condition-btns{grid-template-columns:1fr 1fr}
+  .main{padding:20px 14px 40px}
+  .butterfly{grid-template-columns:70px 1fr 8px 1fr 70px}
+  .bf-num-l,.bf-num-r{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <h1>🚗 換車財務顧問</h1>
+  <p>輸入您的現有車輛資料，取得中古估值，再比較換車的完整 10 年財務分析</p>
+</div>
+
+<div class="steps-nav" id="stepsNav">
+  <div class="step-tab active" id="tab1" onclick="goStep(1)">
+    <span class="step-num" id="sn1">1</span> 現有車輛資料
+  </div>
+  <div class="step-tab" id="tab2" onclick="goStep(2)">
+    <span class="step-num" id="sn2">2</span> 中古行情評估
+  </div>
+  <div class="step-tab" id="tab3" onclick="goStep(3)">
+    <span class="step-num" id="sn3">3</span> 使用習慣設定
+  </div>
+  <div class="step-tab" id="tab4" onclick="goStep(4)">
+    <span class="step-num" id="sn4">4</span> 目標新車資料
+  </div>
+  <div class="step-tab" id="tab5" onclick="goStep(5)">
+    <span class="step-num" id="sn5">5</span> 10年成本分析
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ═══ STEP 1：現有車輛 ═══ -->
+<div class="section active" id="sec1">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">🚙</span>
+      <div><h2>現有車輛基本資料</h2><p>輸入您目前持有車輛的資訊</p></div>
+    </div>
+    <div class="card-body">
+      <!-- 品牌 + 車款 聯動 -->
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="field">
+          <label>車廠品牌</label>
+          <select id="f-brand" onchange="onBrandChange();save()">
+            <option value="">— 請選擇品牌 —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>車款型號</label>
+          <select id="f-model" onchange="onModelChange();save()">
+            <option value="">— 請先選品牌 —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>出廠年份</label>
+          <select id="f-year" onchange="onYearChange();save()">
+            <option value="">— 請先選車款 —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>購入實際成交價（萬元）</label>
+          <select id="f-buyprice" onchange="save();estimateValue()">
+            <option value="">— 選車款後自動帶入 —</option>
+          </select>
+          <span class="hint">依官方售價範圍，可手動選擇實際成交價</span>
+        </div>
+        <div class="field">
+          <label>目前里程（公里）</label>
+          <select id="f-mileage" onchange="save();estimateValue()">
+            <option value="5000">5,000 km（幾乎新車）</option>
+            <option value="10000">10,000 km</option>
+            <option value="20000">20,000 km</option>
+            <option value="30000">30,000 km</option>
+            <option value="40000">40,000 km</option>
+            <option value="50000">50,000 km</option>
+            <option value="60000">60,000 km</option>
+            <option value="70000">70,000 km（預設）</option>
+            <option value="80000">80,000 km</option>
+            <option value="90000">90,000 km</option>
+            <option value="100000">100,000 km</option>
+            <option value="120000">120,000 km</option>
+            <option value="150000">150,000 km</option>
+            <option value="180000">180,000 km</option>
+            <option value="200000">200,000 km 以上</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>動力類型</label>
+          <select id="f-power" onchange="save();estimateValue()">
+            <option value="gas">⛽ 汽油</option>
+            <option value="diesel">⛽ 柴油</option>
+            <option value="hybrid">⚡⛽ 油電混合（HEV）</option>
+            <option value="phev">🔌⛽ 插電混合（PHEV）</option>
+            <option value="ev">🔋 純電（EV）</option>
+          </select>
+        </div>
+      </div>
+      <!-- 自動帶入提示 -->
+      <div id="auto-fill-info" style="display:none;background:var(--grn-l);border:1px solid var(--grn-b);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:14px;color:#14532D">
+        <b id="auto-fill-text"></b>
+      </div>
+
+      <div class="field" style="margin-bottom:16px">
+        <label>車輛狀況</label>
+        <div class="condition-btns" id="condBtns">
+          <button class="cond-btn" onclick="setCond('excellent')">🌟 極優<br><span style="font-size:11px;font-weight:400">無事故，定期保養</span></button>
+          <button class="cond-btn sel" onclick="setCond('good')">👍 良好<br><span style="font-size:11px;font-weight:400">小磨損，正常維護</span></button>
+          <button class="cond-btn" onclick="setCond('fair')">🔧 普通<br><span style="font-size:11px;font-weight:400">有磨損，偶有維修</span></button>
+          <button class="cond-btn" onclick="setCond('poor')">⚠️ 較差<br><span style="font-size:11px;font-weight:400">明顯磨損或事故</span></button>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="field">
+          <label>是否有原廠保固？</label>
+          <select id="f-warranty" onchange="save();estimateValue()">
+            <option value="yes">✅ 有原廠保固</option>
+            <option value="no">❌ 已無保固</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>配備等級</label>
+          <select id="f-grade" onchange="save();estimateValue()">
+            <option value="top">頂配（Prestige / Sport+）</option>
+            <option value="mid">中配（EX / Sport）</option>
+            <option value="base">基本配（VTi / Base）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:20px">
+        <label>備註（選填）</label>
+        <input id="f-note" type="text" placeholder="例：白色、一手車、原廠胎未換" oninput="save()">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goStep(2)">下一步：查看中古估值 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 2：中古估值 ═══ -->
+<div class="section" id="sec2">
+  <div class="valuation-result" id="valResult">
+    <div style="font-size:12px;font-weight:700;color:#4B6082;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px">中古行情估算結果</div>
+    <div class="val-main">
+      <div class="val-item">
+        <div class="vl">保守估值</div>
+        <div class="vv" style="color:#FCA5A5" id="val-low">—</div>
+        <div class="vs">車商收購參考</div>
+      </div>
+      <div class="val-item">
+        <div class="vl">建議掛牌</div>
+        <div class="vv" style="color:#4ADE80" id="val-mid">—</div>
+        <div class="vs">自售合理開價</div>
+      </div>
+      <div class="val-item">
+        <div class="vl">樂觀估值</div>
+        <div class="vv" style="color:#FCD34D" id="val-high">—</div>
+        <div class="vs">條件佳時自售上限</div>
+      </div>
+    </div>
+    <div class="val-factors">
+      <div class="vf"><div class="vf-k">折舊年數</div><div class="vf-v" id="vf-age">—</div></div>
+      <div class="vf"><div class="vf-k">里程係數</div><div class="vf-v" id="vf-km">—</div></div>
+      <div class="vf"><div class="vf-k">車況係數</div><div class="vf-v" id="vf-cond">—</div></div>
+      <div class="vf"><div class="vf-k">保固加成</div><div class="vf-v" id="vf-warranty">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">📊</span>
+      <div><h2>估值說明與調整</h2><p>依市場行情調整，設定進入試算的數值</p></div>
+    </div>
+    <div class="card-body">
+      <div class="ib blue">
+        💡 <b>估值邏輯：</b>以購入價 × 年折舊率 × 里程修正 × 車況修正 × 配備/保固加成計算。台灣二手車市場估值僅供參考，實際成交價受市場供需影響，建議同時在 <b>Yahoo拍賣、Mobile01、中古車商</b> 比較。
+      </div>
+
+      <div class="field" style="margin-bottom:16px">
+        <label>進入試算的出售估值（可依上方估算結果選擇）</label>
+        <select id="sell-val-slider" onchange="updSellVal(this.value);save()">
+        </select>
+        <span class="hint">系統已依車況自動選擇建議掛牌價，可手動調整</span>
+      </div>
+
+      <div class="ib warn" id="val-warn" style="display:none">
+        ⚠️ 注意：您設定的出售估值高於系統估算的樂觀值，請確認市場行情後再調整。
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goStep(1)">← 返回修改</button>
+        <button class="btn btn-primary" onclick="goStep(3)">下一步：設定使用習慣 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 3：使用習慣 ═══ -->
+<div class="section" id="sec3">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">📍</span>
+      <div><h2>您的用車習慣</h2><p>這些數據影響 10 年能源費計算，請盡量填寫實際狀況</p></div>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+        <div class="field">
+          <label>年均行駛里程</label>
+          <select id="s-km" onchange="save()">
+            <option value="5000">5,000 km／年（很少開）</option>
+            <option value="10000">10,000 km／年</option>
+            <option value="15000">15,000 km／年</option>
+            <option value="20000">20,000 km／年</option>
+            <option value="25000">25,000 km／年</option>
+            <option value="30000">30,000 km／年</option>
+            <option value="35000">35,000 km／年</option>
+            <option value="40000">40,000 km／年</option>
+            <option value="42000" selected>42,000 km／年（預設）</option>
+            <option value="45000">45,000 km／年</option>
+            <option value="50000">50,000 km／年</option>
+            <option value="55000">55,000 km／年</option>
+            <option value="60000">60,000 km／年</option>
+            <option value="70000">70,000 km／年（高里程）</option>
+            <option value="80000">80,000 km／年</option>
+            <option value="100000">100,000 km／年（非常高）</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>現有車油耗（每公升跑幾公里）</label>
+          <select id="s-cons" onchange="save()">
+            <option value="5">5 km/L（非常耗油）</option>
+            <option value="6">6 km/L</option>
+            <option value="7">7 km/L（耗油）</option>
+            <option value="8">8 km/L</option>
+            <option value="9">9 km/L</option>
+            <option value="10">10 km/L（一般）</option>
+            <option value="11">11 km/L</option>
+            <option value="11.8" selected>11.8 km/L（CR-V 預設）</option>
+            <option value="12">12 km/L</option>
+            <option value="13">13 km/L</option>
+            <option value="14">14 km/L（省油）</option>
+            <option value="15">15 km/L</option>
+            <option value="16">16 km/L</option>
+            <option value="18">18 km/L（油電混合）</option>
+            <option value="20">20 km/L（非常省油）</option>
+            <option value="25">25 km/L（HEV 高效）</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>汽油均價（10年估算均價）</label>
+          <select id="s-fuel" onchange="save()">
+            <option value="25">$25/L（低油價情境）</option>
+            <option value="27">$27/L</option>
+            <option value="28">$28/L</option>
+            <option value="29">$29/L</option>
+            <option value="30">$30/L</option>
+            <option value="31">$31/L</option>
+            <option value="32" selected>$32/L（2026年均價，預設）</option>
+            <option value="33">$33/L</option>
+            <option value="34">$34/L（目前 95 無鉛）</option>
+            <option value="35">$35/L</option>
+            <option value="36">$36/L</option>
+            <option value="38">$38/L</option>
+            <option value="40">$40/L（高油價情境）</option>
+            <option value="45">$45/L（極高油價）</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>現有車年均保養費</label>
+          <select id="s-cmaint" onchange="save()">
+            <option value="0.5">0.5 萬/年（基本機油更換）</option>
+            <option value="0.8">0.8 萬/年</option>
+            <option value="1.0">1.0 萬/年</option>
+            <option value="1.2">1.2 萬/年</option>
+            <option value="1.5">1.5 萬/年（一般車款）</option>
+            <option value="1.82" selected>1.82 萬/年（預設，Honda CR-V）</option>
+            <option value="2.0">2.0 萬/年</option>
+            <option value="2.5">2.5 萬/年</option>
+            <option value="3.0">3.0 萬/年（積極維護）</option>
+            <option value="4.0">4.0 萬/年（進口車）</option>
+            <option value="5.0">5.0 萬/年</option>
+            <option value="6.0">6.0 萬/年（豪華/超跑）</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goStep(2)">← 返回估值</button>
+        <button class="btn btn-primary" onclick="goStep(4)">下一步：目標新車 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 4：目標新車 ═══ -->
+<div class="section" id="sec4">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">✨</span>
+      <div><h2>目標新車資料</h2><p>輸入您想換購的車款資訊</p></div>
+    </div>
+    <div class="card-body">
+
+      <div style="margin-bottom:18px">
+        <div style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px">動力類型</div>
+        <div class="power-btns" id="newPowerBtns">
+          <div class="power-btn sel" onclick="setNewPower('gas')">
+            <div class="pb-icon">⛽</div>
+            <div class="pb-name">汽油/柴油</div>
+            <div class="pb-desc">傳統燃油車</div>
+          </div>
+          <div class="power-btn" onclick="setNewPower('hybrid')">
+            <div class="pb-icon">⚡⛽</div>
+            <div class="pb-name">油電混合</div>
+            <div class="pb-desc">HEV / PHEV</div>
+          </div>
+          <div class="power-btn" onclick="setNewPower('ev')">
+            <div class="pb-icon">🔋</div>
+            <div class="pb-name">純電 EV</div>
+            <div class="pb-desc">全電動車</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 目標新車提示 -->
+      <div style="background:var(--blue-l);border:1px solid var(--blue-b);border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:14px;color:#1E3A8A">
+        🔍 選擇品牌與車款後自動帶入售價、油耗/電耗、動力類型。無列出車款請選「其他（手動輸入）」。
+      </div>
+      <div class="form-grid" style="margin-bottom:14px">
+        <div class="field">
+          <label>目標車廠品牌</label>
+          <select id="n-brand" onchange="onNewBrandChange();save()">
+            <option value="">— 請選擇品牌 —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>目標車款型號</label>
+          <select id="n-model" onchange="onNewModelChange();save()">
+            <option value="">— 請先選品牌 —</option>
+          </select>
+        </div>
+      </div>
+      <!-- 手動輸入區（選「其他」時顯示） -->
+      <div id="n-manual-wrap" style="display:none;margin-bottom:14px">
+        <div class="form-grid">
+          <div class="field">
+            <label>品牌名稱（自行輸入）</label>
+            <input id="n-brand-manual" type="text" placeholder="例：Polestar、Lucid、Rivian" oninput="save()">
+          </div>
+          <div class="field">
+            <label>車款名稱（自行輸入）</label>
+            <input id="n-model-manual" type="text" placeholder="例：2 Long Range AWD" oninput="save()">
+          </div>
+        </div>
+      </div>
+      <!-- 自動帶入提示 -->
+      <div id="n-auto-fill-info" style="display:none;background:var(--grn-l);border:1px solid var(--grn-b);border-radius:8px;padding:11px 15px;margin-bottom:14px;font-size:14px;color:#14532D">
+        <b id="n-auto-fill-text"></b>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="field">
+          <label>新車售價（含稅選配）</label>
+          <select id="s-nprice" onchange="save()">
+            <option value="50">50 萬</option>
+            <option value="60">60 萬</option>
+            <option value="70">70 萬</option>
+            <option value="80">80 萬</option>
+            <option value="90">90 萬</option>
+            <option value="100" selected>100 萬</option>
+            <option value="110">110 萬</option>
+            <option value="120">120 萬</option>
+            <option value="123.9">123.9 萬（Cavira Emerge）</option>
+            <option value="130">130 萬</option>
+            <option value="140">140 萬</option>
+            <option value="150">150 萬</option>
+            <option value="160">160 萬</option>
+            <option value="180">180 萬</option>
+            <option value="200">200 萬</option>
+            <option value="250">250 萬</option>
+            <option value="300">300 萬</option>
+            <option value="350">350 萬</option>
+            <option value="400">400 萬</option>
+          </select>
+        </div>
+
+        <!-- 燃油車油耗 -->
+        <div class="field fuel-only" id="new-cons-wrap">
+          <label>新車油耗（km/L）</label>
+          <select id="s-ncons" onchange="save()">
+            <option value="5">5 km/L（非常耗油）</option>
+            <option value="6">6 km/L</option>
+            <option value="7">7 km/L（耗油）</option>
+            <option value="8">8 km/L</option>
+            <option value="9">9 km/L</option>
+            <option value="10">10 km/L</option>
+            <option value="11">11 km/L</option>
+            <option value="12" selected>12 km/L（預設）</option>
+            <option value="13">13 km/L</option>
+            <option value="14">14 km/L</option>
+            <option value="15">15 km/L（省油）</option>
+            <option value="16">16 km/L</option>
+            <option value="18">18 km/L</option>
+            <option value="20">20 km/L</option>
+            <option value="25">25 km/L</option>
+            <option value="30">30 km/L（非常省油）</option>
+          </select>
+        </div>
+        <!-- 油電混合油耗 -->
+        <div class="field" id="new-hcons-wrap" style="display:none">
+          <label>新車油耗（km/L）</label>
+          <select id="s-nhcons" onchange="save()">
+            <option value="10">10 km/L</option>
+            <option value="12">12 km/L</option>
+            <option value="14">14 km/L</option>
+            <option value="15">15 km/L</option>
+            <option value="16">16 km/L</option>
+            <option value="18" selected>18 km/L（預設）</option>
+            <option value="20">20 km/L</option>
+            <option value="22">22 km/L</option>
+            <option value="25">25 km/L（HEV省油）</option>
+            <option value="28">28 km/L</option>
+            <option value="30">30 km/L</option>
+            <option value="35">35 km/L（HEV高效）</option>
+            <option value="40">40 km/L</option>
+          </select>
+        </div>
+        <!-- EV電耗 -->
+        <div class="field ev-only" id="new-econs-wrap" style="display:none">
+          <label>電耗（kWh/100km）</label>
+          <select id="s-necons" onchange="save()">
+            <option value="10">10 kWh（非常省電）</option>
+            <option value="12">12 kWh</option>
+            <option value="13">13 kWh（省電）</option>
+            <option value="14">14 kWh</option>
+            <option value="15">15 kWh</option>
+            <option value="15.8">15.8 kWh（Cavira 官方）</option>
+            <option value="16" selected>16 kWh（預設）</option>
+            <option value="17">17 kWh</option>
+            <option value="18">18 kWh（一般）</option>
+            <option value="19">19 kWh</option>
+            <option value="20">20 kWh</option>
+            <option value="22">22 kWh</option>
+            <option value="25">25 kWh（耗電）</option>
+            <option value="30">30 kWh（大型車）</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- EV 設定 -->
+      <div id="ev-settings" style="display:none">
+        <div style="background:var(--blue-l);border:1px solid var(--blue-b);border-radius:8px;padding:16px 18px;margin-bottom:16px">
+          <div style="font-size:14px;font-weight:700;color:var(--blue);margin-bottom:14px">⚡ 充電設定</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">時間電價方案</div>
+              <div style="display:flex;gap:8px">
+                <button id="tou2-btn" onclick="setTOU('2段')" style="flex:1;padding:8px;border-radius:7px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--f)">二段式</button>
+                <button id="tou3-btn" onclick="setTOU('3段')" style="flex:1;padding:8px;border-radius:7px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;font-family:var(--f)">三段式</button>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:5px" id="tou-desc">離峰 $2.06（夏）/$1.99（非夏）</div>
+            </div>
+            <div class="field">
+              <label>離峰充電比例</label>
+              <select id="s-offpeak" onchange="save()">
+                <option value="30">30%（幾乎不調整習慣）</option>
+                <option value="40">40%（略微調整）</option>
+                <option value="50">50%（適度調整）</option>
+                <option value="60">60%</option>
+                <option value="70">70%（積極）</option>
+                <option value="80">80%（很積極）</option>
+                <option value="85" selected>85%（預設推薦）</option>
+                <option value="90">90%（非常積極）</option>
+                <option value="95">95%</option>
+                <option value="100">100%（完全離峰充電）</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px" class="field">
+            <label>充電樁安裝費</label>
+            <select id="s-charger" onchange="save()">
+              <option value="0">0 萬（不裝，全外部快充）</option>
+              <option value="1.5">1.5 萬（錶後拉電，短距）</option>
+              <option value="2.0">2.0 萬</option>
+              <option value="2.5">2.5 萬</option>
+              <option value="3.0" selected>3.0 萬（錶後拉電，預設）</option>
+              <option value="3.5">3.5 萬</option>
+              <option value="4.0">4.0 萬</option>
+              <option value="5.0">5.0 萬</option>
+              <option value="6.0">6.0 萬（獨立電錶基本）</option>
+              <option value="8.0">8.0 萬</option>
+              <option value="10.0">10.0 萬</option>
+              <option value="12.0">12.0 萬</option>
+              <option value="14.0">14.0 萬（獨立電錶完整）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:8px">
+        <div class="field">
+          <label>新車年均保養費</label>
+          <select id="s-nmaint" onchange="save()">
+            <option value="0.1">0.1 萬/年（最基本）</option>
+            <option value="0.2">0.2 萬/年</option>
+            <option value="0.3">0.3 萬/年</option>
+            <option value="0.4">0.4 萬/年</option>
+            <option value="0.5">0.5 萬/年（EV 基本）</option>
+            <option value="0.6" selected>0.6 萬/年（EV 預設）</option>
+            <option value="0.8">0.8 萬/年</option>
+            <option value="1.0">1.0 萬/年（油電混合）</option>
+            <option value="1.2">1.2 萬/年</option>
+            <option value="1.5">1.5 萬/年（油車一般）</option>
+            <option value="1.82">1.82 萬/年</option>
+            <option value="2.0">2.0 萬/年</option>
+            <option value="2.5">2.5 萬/年</option>
+            <option value="3.0">3.0 萬/年（積極維護）</option>
+            <option value="4.0">4.0 萬/年（進口車）</option>
+            <option value="5.0">5.0 萬/年（豪華車）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>目標新車 10 年後殘值估算</label>
+          <select id="s-nres" onchange="save()">
+            <option value="0">0 萬（報廢）</option>
+            <option value="3">3 萬</option>
+            <option value="5">5 萬</option>
+            <option value="8">8 萬</option>
+            <option value="10">10 萬</option>
+            <option value="12">12 萬</option>
+            <option value="15" selected>15 萬（預設）</option>
+            <option value="18">18 萬（EV LFP 電池保值）</option>
+            <option value="20">20 萬</option>
+            <option value="25">25 萬</option>
+            <option value="30">30 萬</option>
+            <option value="35">35 萬</option>
+            <option value="40">40 萬（豪華車）</option>
+            <option value="50">50 萬</option>
+            <option value="60">60 萬</option>
+            <option value="80">80 萬（極保值型）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goStep(3)">← 返回習慣設定</button>
+        <button class="btn btn-grn" onclick="goStep(5)">🔢 開始試算 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 5：結果 ═══ -->
+<div class="section" id="sec5">
+
+  <!-- 標題摘要 -->
+  <div style="background:var(--navy);border-radius:var(--r);padding:24px;margin-bottom:16px;color:#fff">
+    <div style="font-size:12px;font-weight:700;color:#4B6082;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">10 年財務分析結果</div>
+    <div style="font-size:20px;font-weight:800;margin-bottom:16px" id="res-title">—</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px">
+      <div><div style="font-size:10px;font-weight:700;color:#4B6082;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">換車缺口</div><div style="font-size:26px;font-weight:800;color:#FCA5A5" id="r-gap">—</div></div>
+      <div><div style="font-size:10px;font-weight:700;color:#4B6082;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">現有車 10年</div><div style="font-size:26px;font-weight:800;color:#FED7AA" id="r-old-tot">—</div></div>
+      <div><div style="font-size:10px;font-weight:700;color:#4B6082;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">新車 10年</div><div style="font-size:26px;font-weight:800;color:#93C5FD" id="r-new-tot">—</div></div>
+      <div><div style="font-size:10px;font-weight:700;color:#4B6082;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">10年省下</div><div style="font-size:26px;font-weight:800;color:#4ADE80" id="r-saving">—</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div><div style="font-size:10px;font-weight:700;color:#4B6082;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">損益平衡</div><div style="font-size:22px;font-weight:800;color:#60A5FA" id="r-be">—</div></div>
+      <div><div style="font-size:10px;font-weight:700;color:#4B6082;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">年均能源節省</div><div style="font-size:22px;font-weight:800;color:#4ADE80" id="r-esave-yr">—</div></div>
+      <div><div style="font-size:10px;font-weight:700;color:#4B6082;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">每公里節省</div><div style="font-size:22px;font-weight:800;color:#4ADE80" id="r-perkm">—</div></div>
+    </div>
+  </div>
+
+  <!-- 明細比較表 -->
+  <div class="card" style="overflow:hidden">
+    <div class="card-header"><span class="card-icon">📋</span><div><h2>10 年成本明細對照</h2></div></div>
+    <table class="compare-table" id="detail-table">
+      <thead>
+        <tr style="background:#F1F5F9">
+          <th style="padding:10px 14px;text-align:left;font-size:11px;color:var(--muted)">項目</th>
+          <th id="th-old" style="color:#B45309">現有車</th>
+          <th id="th-new" style="color:var(--blue)">目標新車</th>
+          <th style="color:var(--muted)">差異</th>
+        </tr>
+      </thead>
+      <tbody id="detail-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- 蝴蝶圖 -->
+  <div class="card">
+    <div class="card-header"><span class="card-icon">📊</span><div><h2>各項費用視覺比較（10年）</h2></div></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:100px 1fr 10px 1fr 100px;align-items:center;gap:6px;margin-bottom:10px;padding:0 2px">
+        <div style="text-align:right;font-size:13px;font-weight:700;color:#B45309" id="bf-head-l">現有車</div>
+        <div style="text-align:center;font-size:11px;color:var(--muted)">← 較多</div>
+        <div></div>
+        <div style="text-align:center;font-size:11px;color:var(--muted)">較少 →</div>
+        <div style="text-align:left;font-size:13px;font-weight:700;color:var(--blue)" id="bf-head-r">目標新車</div>
+      </div>
+      <div id="butterfly-chart"></div>
+    </div>
+  </div>
+
+  <!-- EV 三方案（僅 EV 顯示） -->
+  <div id="ev-three-plans" style="display:none">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">⚡</span><div><h2>EV 三方案完整比較</h2><p>家充離峰 vs 外部快充 vs 維持現有車</p></div></div>
+      <div class="card-body">
+        <div class="three-col">
+          <div class="plan-card">
+            <div class="ph" style="background:#B45309">方案 A　維持現有車</div>
+            <div class="pb">
+              <div style="font-size:12px;color:var(--muted)">10年總計</div>
+              <div class="big" style="color:#B45309" id="plan-a-tot">—</div>
+              <div class="items">
+                <div class="pi"><span class="pk">年均能源費</span><span class="pv ccr" id="pa-fuel-yr" style="color:#B45309">—</span></div>
+                <div class="pi"><span class="pk">每公里成本</span><span class="pv" id="pa-perkm">—</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="plan-card" style="border-color:var(--blue);border-width:2px">
+            <div class="ph" style="background:var(--blue)">方案 B ★　換EV + 裝家充</div>
+            <div class="pb">
+              <div style="font-size:12px;color:var(--muted)">10年總計</div>
+              <div class="big" style="color:var(--blue)" id="plan-b-tot">—</div>
+              <div class="items">
+                <div class="pi"><span class="pk">換車缺口</span><span class="pv" id="pb-gap">—</span></div>
+                <div class="pi"><span class="pk">年均電費</span><span class="pv" style="color:var(--blue)" id="pb-ev-yr">—</span></div>
+                <div class="pi"><span class="pk">每公里成本</span><span class="pv" id="pb-perkm">—</span></div>
+                <div class="pi"><span class="pk">損益平衡</span><span class="pv" id="pb-be">—</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="plan-card" style="border-color:var(--pur)">
+            <div class="ph" style="background:var(--pur)">方案 C　換EV + 全快充</div>
+            <div class="pb">
+              <div style="font-size:12px;color:var(--muted)">10年總計</div>
+              <div class="big" style="color:var(--pur)" id="plan-c-tot">—</div>
+              <div class="items">
+                <div class="pi"><span class="pk">換車缺口</span><span class="pv" id="pc-gap">—</span></div>
+                <div class="pi"><span class="pk">年均快充費</span><span class="pv" style="color:var(--red)" id="pc-ev-yr">—</span></div>
+                <div class="pi"><span class="pk">每公里成本</span><span class="pv" id="pc-perkm">—</span></div>
+                <div class="pi"><span class="pk">損益平衡</span><span class="pv" id="pc-be">—</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ib warn">⚡ 快充均價 $7/度（U-POWER、Ionex 等主要業者現行費率）。建議有停車位者優先考慮裝設家充，長期成本差異顯著。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ib blue" id="final-advice">—</div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goStep(4)">← 修改參數</button>
+    <button class="btn btn-outline" onclick="goStep(1)">🔄 重新試算</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ 列印報告</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+'use strict';
+const STORE='carAdvisor_v1';
+const NEW_CAR_DB={"Honda":{"CR-V 6th Gen Prestige 2025":{"plo":122,"phi":130,"power":"gas","kmL":11.8},"CR-V e:HEV 2025":{"plo":135,"phi":148,"power":"hybrid","kmL":20.5},"Civic e:HEV 2025":{"plo":95,"phi":108,"power":"hybrid","kmL":21.0},"ZR-V e:HEV 2025":{"plo":108,"phi":122,"power":"hybrid","kmL":19.5},"HR-V e:HEV 2025":{"plo":85,"phi":95,"power":"hybrid","kmL":19.5},"Prologue EV 2026":{"plo":145,"phi":165,"power":"ev","kwh":16.0}},"Toyota":{"RAV4 油電 旗艦 2025":{"plo":118,"phi":132,"power":"hybrid","kmL":18.5},"Corolla Cross 油電 2025":{"plo":90,"phi":105,"power":"hybrid","kmL":20.8},"Yaris Cross 油電 2025":{"plo":70,"phi":84,"power":"hybrid","kmL":22.5},"Altis 油電 旗艦 2025":{"plo":74,"phi":87,"power":"hybrid","kmL":25.3},"Camry 油電 旗艦 2025":{"plo":120,"phi":138,"power":"hybrid","kmL":21.5},"bZ4X AWD 旗艦 2025":{"plo":148,"phi":168,"power":"ev","kwh":17.0},"C-HR+ EV 2026":{"plo":130,"phi":155,"power":"ev","kwh":15.5}},"Mazda":{"CX-5 2.5T 旗艦 2025":{"plo":105,"phi":120,"power":"gas","kmL":11.5},"CX-50 油電 2025":{"plo":115,"phi":135,"power":"hybrid","kmL":16.5},"CX-60 PHEV 2025":{"plo":188,"phi":215,"power":"phev","kmL":18.0},"CX-70 PHEV 2026":{"plo":215,"phi":245,"power":"phev","kmL":17.5},"EZ-6 EV 2026":{"plo":105,"phi":128,"power":"ev","kwh":14.5}},"Ford":{"Kuga FHEV 旗艦 2025":{"plo":98,"phi":112,"power":"hybrid","kmL":18.0},"Explorer PHEV 2025":{"plo":155,"phi":178,"power":"phev","kmL":16.5},"Mustang Mach-E AWD 2025":{"plo":178,"phi":215,"power":"ev","kwh":18.0},"Puma ST-Line 2025":{"plo":76,"phi":90,"power":"gas","kmL":13.5}},"Volkswagen":{"Tiguan 330 TSI R-Line 2025":{"plo":135,"phi":158,"power":"gas","kmL":12.5},"ID.4 Pro 2025":{"plo":138,"phi":162,"power":"ev","kwh":16.5},"ID.7 Pro 2025":{"plo":168,"phi":195,"power":"ev","kwh":15.5},"ID.3 Pro 2025":{"plo":112,"phi":132,"power":"ev","kwh":14.5}},"Hyundai":{"Tucson 油電 旗艦 2025":{"plo":105,"phi":122,"power":"hybrid","kmL":17.5},"IONIQ 5 N 2025":{"plo":235,"phi":265,"power":"ev","kwh":24.0},"IONIQ 6 長程 2025":{"plo":158,"phi":185,"power":"ev","kwh":14.0},"IONIQ 9 2026":{"plo":225,"phi":275,"power":"ev","kwh":20.0},"Kona Electric 2025":{"plo":122,"phi":145,"power":"ev","kwh":15.5}},"Kia":{"Sportage 油電 旗艦 2025":{"plo":105,"phi":120,"power":"hybrid","kmL":17.0},"EV6 GT-Line AWD 2025":{"plo":175,"phi":210,"power":"ev","kwh":15.5},"EV9 GT-Line AWD 2025":{"plo":248,"phi":290,"power":"ev","kwh":20.5},"EV3 2026":{"plo":115,"phi":138,"power":"ev","kwh":13.5}},"Foxtron":{"Cavira Emerge 2026":{"plo":124,"phi":124,"power":"ev","kwh":15.8},"Model C 旗艦 2025":{"plo":148,"phi":162,"power":"ev","kwh":16.2}},"BYD":{"Seal 旗艦 AWD 2025":{"plo":128,"phi":148,"power":"ev","kwh":14.0},"Seal U 2025":{"plo":105,"phi":125,"power":"ev","kwh":15.5},"Atto 3 旗艦 2025":{"plo":98,"phi":115,"power":"ev","kwh":15.5},"Han EV 旗艦 2025":{"plo":138,"phi":168,"power":"ev","kwh":14.5},"Sealion 6 DM-i 2026":{"plo":95,"phi":118,"power":"phev","kmL":25.0}},"Tesla":{"Model 3 後驅 2025":{"plo":158,"phi":168,"power":"ev","kwh":14.0},"Model 3 長程 AWD 2025":{"plo":198,"phi":225,"power":"ev","kwh":13.5},"Model 3 Performance 2025":{"plo":245,"phi":268,"power":"ev","kwh":15.0},"Model Y 後驅 2025":{"plo":172,"phi":188,"power":"ev","kwh":15.5},"Model Y 長程 AWD 2025":{"plo":215,"phi":238,"power":"ev","kwh":15.0},"Model Y Juniper 2026":{"plo":188,"phi":215,"power":"ev","kwh":14.5}},"BMW":{"X3 xDrive20i 2025":{"plo":248,"phi":278,"power":"gas","kmL":12.0},"X3 xDrive30e 2025":{"plo":268,"phi":298,"power":"phev","kmL":15.0},"iX3 2025":{"plo":238,"phi":272,"power":"ev","kwh":17.0},"i4 eDrive35 2025":{"plo":258,"phi":290,"power":"ev","kwh":16.0},"iX xDrive50 2025":{"plo":385,"phi":450,"power":"ev","kwh":19.5},"X5 xDrive50e 2026":{"plo":358,"phi":420,"power":"phev","kmL":14.0}},"Mercedes-Benz":{"GLC 300 4MATIC 2025":{"plo":265,"phi":318,"power":"gas","kmL":11.5},"GLC 350e PHEV 2025":{"plo":295,"phi":348,"power":"phev","kmL":16.5},"EQA 250+ 2025":{"plo":208,"phi":235,"power":"ev","kwh":17.0},"EQB 300 4MATIC 2025":{"plo":225,"phi":258,"power":"ev","kwh":18.5},"EQE 350+ 2025":{"plo":288,"phi":338,"power":"ev","kwh":16.0},"EQS 450+ 2026":{"plo":455,"phi":530,"power":"ev","kwh":18.0}},"Audi":{"Q5 40 TFSI 2025":{"plo":248,"phi":292,"power":"gas","kmL":12.0},"Q5 TFSI e 2025":{"plo":278,"phi":325,"power":"phev","kmL":15.5},"Q4 e-tron 旗艦 2025":{"plo":182,"phi":218,"power":"ev","kwh":17.0},"Q6 e-tron 2026":{"plo":265,"phi":318,"power":"ev","kwh":16.5},"A6 e-tron 2026":{"plo":295,"phi":355,"power":"ev","kwh":15.0}},"Volvo":{"XC60 B5 Ultimate 2025":{"plo":205,"phi":238,"power":"gas","kmL":12.5},"XC60 Recharge 2025":{"plo":225,"phi":265,"power":"phev","kmL":16.0},"EX40 2025":{"plo":182,"phi":215,"power":"ev","kwh":18.0},"EX30 Ultra 2025":{"plo":145,"phi":168,"power":"ev","kwh":16.5},"EX90 2026":{"plo":358,"phi":425,"power":"ev","kwh":19.0}},"Lexus":{"NX 350h 旗艦 2025":{"plo":175,"phi":205,"power":"hybrid","kmL":19.0},"RX 350h 旗艦 2025":{"plo":225,"phi":268,"power":"hybrid","kmL":17.5},"UX 300e 2025":{"plo":178,"phi":205,"power":"ev","kwh":18.0},"RZ 450e 2025":{"plo":248,"phi":285,"power":"ev","kwh":18.0},"LBX 油電 2026":{"plo":148,"phi":178,"power":"hybrid","kmL":21.5}},"Nissan":{"X-Trail e-Power 旗艦 2025":{"plo":98,"phi":118,"power":"hybrid","kmL":18.5},"Leaf e+ 2025":{"plo":118,"phi":135,"power":"ev","kwh":14.5},"Ariya e-4ORCE 2025":{"plo":158,"phi":188,"power":"ev","kwh":17.5},"Juke HEV 2026":{"plo":72,"phi":88,"power":"hybrid","kmL":20.5}},"Subaru":{"Forester e-Boxer 旗艦 2025":{"plo":96,"phi":115,"power":"hybrid","kmL":14.5},"Outback 2.5i 旗艦 2025":{"plo":110,"phi":128,"power":"gas","kmL":13.0},"Solterra AWD 2025":{"plo":145,"phi":168,"power":"ev","kwh":17.0}},"Peugeot":{"3008 PHEV 旗艦 2025":{"plo":118,"phi":138,"power":"phev","kmL":18.0},"e-3008 EV 2025":{"plo":138,"phi":158,"power":"ev","kwh":16.5},"e-5008 EV 2026":{"plo":152,"phi":178,"power":"ev","kwh":17.5}},"Mitsubishi":{"Outlander PHEV 旗艦 2025":{"plo":125,"phi":145,"power":"phev","kmL":18.5},"Eclipse Cross PHEV 2025":{"plo":105,"phi":122,"power":"phev","kmL":16.0}},"其他（手動輸入）":{"自行輸入車款":{"plo":50,"phi":500,"power":"gas","kmL":12.0}}};
+const CAR_DB={"Honda":{"CR-V 5th Gen (2017-2022)":{"plo":88,"phi":120,"power":"gas","years":[2017,2018,2019,2020,2021,2022],"kmL":12.0},"CR-V 6th Gen Prestige (2023+)":{"plo":120,"phi":138,"power":"gas","years":[2023,2024,2025],"kmL":11.8},"CR-V 6th Gen VTi-S (2023+)":{"plo":103,"phi":113,"power":"gas","years":[2023,2024,2025],"kmL":12.0},"CR-V e:HEV (2023+)":{"plo":130,"phi":148,"power":"hybrid","years":[2023,2024,2025],"kmL":20.5},"HR-V 2nd Gen (2015-2021)":{"plo":58,"phi":78,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021],"kmL":14.0},"HR-V 3rd Gen (2022+)":{"plo":72,"phi":82,"power":"gas","years":[2022,2023,2024,2025],"kmL":13.5},"HR-V e:HEV (2022+)":{"plo":82,"phi":92,"power":"hybrid","years":[2022,2023,2024,2025],"kmL":19.5},"Civic 9th Gen (2015-2016)":{"plo":58,"phi":72,"power":"gas","years":[2015,2016],"kmL":13.5},"Civic 10th Gen (2016-2021)":{"plo":68,"phi":88,"power":"gas","years":[2016,2017,2018,2019,2020,2021],"kmL":13.0},"Civic 11th Gen (2022+)":{"plo":77,"phi":97,"power":"gas","years":[2022,2023,2024,2025],"kmL":13.2},"Accord 9th Gen (2015-2017)":{"plo":82,"phi":105,"power":"gas","years":[2015,2016,2017],"kmL":12.5},"Accord 10th Gen (2018-2022)":{"plo":95,"phi":120,"power":"gas","years":[2018,2019,2020,2021,2022],"kmL":12.8},"Accord e:HEV (2023+)":{"plo":133,"phi":148,"power":"hybrid","years":[2023,2024,2025],"kmL":22.0},"Fit 3rd Gen (2015-2019)":{"plo":42,"phi":58,"power":"gas","years":[2015,2016,2017,2018,2019],"kmL":15.5},"Fit 4th Gen (2020+)":{"plo":52,"phi":65,"power":"gas","years":[2020,2021,2022,2023,2024,2025],"kmL":15.0},"City (2015-2019)":{"plo":45,"phi":60,"power":"gas","years":[2015,2016,2017,2018,2019],"kmL":14.8},"City (2020+)":{"plo":55,"phi":67,"power":"gas","years":[2020,2021,2022,2023,2024,2025],"kmL":14.5},"ZR-V e:HEV (2023+)":{"plo":108,"phi":122,"power":"hybrid","years":[2023,2024,2025],"kmL":19.5},"Odyssey (2015-2020)":{"plo":110,"phi":145,"power":"gas","years":[2015,2016,2017,2018,2019,2020],"kmL":11.0}},"Toyota":{"RAV4 4th Gen (2015-2018)":{"plo":78,"phi":105,"power":"gas","years":[2015,2016,2017,2018],"kmL":12.5},"RAV4 5th Gen 汽油 (2019+)":{"plo":95,"phi":118,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":12.5},"RAV4 油電 (2019+)":{"plo":108,"phi":130,"power":"hybrid","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":18.5},"Corolla Altis 11th (2015-2018)":{"plo":55,"phi":75,"power":"gas","years":[2015,2016,2017,2018],"kmL":14.5},"Altis 油電 (2019+)":{"plo":72,"phi":87,"power":"hybrid","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":25.3},"Altis 汽油 (2019+)":{"plo":60,"phi":75,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":14.8},"Camry 7th Gen (2015-2017)":{"plo":88,"phi":110,"power":"gas","years":[2015,2016,2017],"kmL":13.0},"Camry 8th Gen 汽油 (2018+)":{"plo":95,"phi":120,"power":"gas","years":[2018,2019,2020,2021,2022,2023,2024,2025],"kmL":13.0},"Camry 油電 (2019+)":{"plo":118,"phi":135,"power":"hybrid","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":21.5},"Corolla Cross 汽油 (2021+)":{"plo":80,"phi":100,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":14.0},"Corolla Cross 油電 (2021+)":{"plo":88,"phi":105,"power":"hybrid","years":[2021,2022,2023,2024,2025],"kmL":20.8},"Yaris 3rd Gen (2015-2019)":{"plo":38,"phi":52,"power":"gas","years":[2015,2016,2017,2018,2019],"kmL":16.5},"Yaris Cross 油電 (2022+)":{"plo":68,"phi":82,"power":"hybrid","years":[2022,2023,2024,2025],"kmL":22.5},"Sienna (2021+)":{"plo":145,"phi":175,"power":"hybrid","years":[2021,2022,2023,2024,2025],"kmL":14.0},"Prius 4th Gen (2016-2022)":{"plo":72,"phi":92,"power":"hybrid","years":[2016,2017,2018,2019,2020,2021,2022],"kmL":27.0},"Prius 5th Gen (2023+)":{"plo":95,"phi":118,"power":"hybrid","years":[2023,2024,2025],"kmL":28.0},"Vios (2015-2022)":{"plo":38,"phi":55,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021,2022],"kmL":15.5},"bZ4X (2022+)":{"plo":130,"phi":160,"power":"ev","years":[2022,2023,2024,2025],"kwh":17.0},"C-HR 汽油 (2018-2022)":{"plo":78,"phi":95,"power":"gas","years":[2018,2019,2020,2021,2022],"kmL":13.5}},"Mazda":{"Mazda3 4th Gen Sedan (2019+)":{"plo":73,"phi":92,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":14.0},"Mazda3 3rd Gen (2015-2018)":{"plo":62,"phi":80,"power":"gas","years":[2015,2016,2017,2018],"kmL":14.5},"CX-5 2nd Gen (2017+)":{"plo":82,"phi":118,"power":"gas","years":[2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":13.0},"CX-30 (2020+)":{"plo":75,"phi":92,"power":"gas","years":[2020,2021,2022,2023,2024,2025],"kmL":13.5},"CX-3 (2015-2022)":{"plo":55,"phi":72,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021,2022],"kmL":15.0},"CX-90 PHEV (2023+)":{"plo":180,"phi":218,"power":"phev","years":[2023,2024,2025],"kmL":20.0},"Mazda6 (2015-2022)":{"plo":75,"phi":105,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021,2022],"kmL":13.0},"MX-5 (2015+)":{"plo":90,"phi":115,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":13.5},"MX-30 EV (2021-2024)":{"plo":110,"phi":125,"power":"ev","years":[2021,2022,2023,2024],"kwh":19.0}},"Ford":{"Focus 3rd Gen (2015-2018)":{"plo":55,"phi":78,"power":"gas","years":[2015,2016,2017,2018],"kmL":14.0},"Focus 4th Gen (2019+)":{"plo":68,"phi":90,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":13.8},"Kuga 2nd Gen (2017-2021)":{"plo":82,"phi":105,"power":"gas","years":[2017,2018,2019,2020,2021],"kmL":12.0},"Kuga 3rd Gen 汽油 (2021+)":{"plo":88,"phi":108,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":11.8},"Kuga FHEV (2022+)":{"plo":95,"phi":112,"power":"hybrid","years":[2022,2023,2024,2025],"kmL":18.0},"Puma (2021+)":{"plo":72,"phi":88,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":13.5},"Mustang Mach-E (2021+)":{"plo":165,"phi":215,"power":"ev","years":[2021,2022,2023,2024,2025],"kwh":18.5},"Explorer (2016-2019)":{"plo":115,"phi":148,"power":"gas","years":[2016,2017,2018,2019],"kmL":10.5},"EcoSport (2015-2020)":{"plo":55,"phi":72,"power":"gas","years":[2015,2016,2017,2018,2019,2020],"kmL":13.5}},"Volkswagen":{"Golf 7th Gen (2015-2021)":{"plo":72,"phi":98,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021],"kmL":14.5},"Golf 8th Gen (2021+)":{"plo":88,"phi":112,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":14.5},"Tiguan 2nd Gen (2017+)":{"plo":115,"phi":155,"power":"gas","years":[2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":12.5},"T-Roc (2019+)":{"plo":82,"phi":105,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":13.0},"Touareg (2019+)":{"plo":225,"phi":295,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":11.0},"ID.4 (2021+)":{"plo":128,"phi":162,"power":"ev","years":[2021,2022,2023,2024,2025],"kwh":16.5},"ID.3 (2022+)":{"plo":110,"phi":132,"power":"ev","years":[2022,2023,2024,2025],"kwh":14.5},"Polo (2015-2021)":{"plo":48,"phi":65,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021],"kmL":16.5}},"Hyundai":{"Tucson 3rd Gen (2016-2021)":{"plo":72,"phi":95,"power":"gas","years":[2016,2017,2018,2019,2020,2021],"kmL":13.0},"Tucson 4th Gen 汽油 (2021+)":{"plo":88,"phi":108,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":12.5},"Tucson 油電 (2021+)":{"plo":100,"phi":122,"power":"hybrid","years":[2021,2022,2023,2024,2025],"kmL":17.5},"IONIQ 5 (2022+)":{"plo":148,"phi":198,"power":"ev","years":[2022,2023,2024,2025],"kwh":16.0},"IONIQ 6 (2023+)":{"plo":145,"phi":188,"power":"ev","years":[2023,2024,2025],"kwh":14.0},"Kona 1st Gen (2018-2023)":{"plo":62,"phi":85,"power":"gas","years":[2018,2019,2020,2021,2022,2023],"kmL":13.5},"Kona Electric (2020+)":{"plo":118,"phi":145,"power":"ev","years":[2020,2021,2022,2023,2024,2025],"kwh":15.5},"Elantra (2016-2020)":{"plo":58,"phi":75,"power":"gas","years":[2016,2017,2018,2019,2020],"kmL":15.0},"Elantra 7th Gen (2021+)":{"plo":68,"phi":88,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":15.5}},"Kia":{"Sportage 4th Gen (2016-2021)":{"plo":72,"phi":98,"power":"gas","years":[2016,2017,2018,2019,2020,2021],"kmL":13.0},"Sportage 5th Gen (2022+)":{"plo":92,"phi":118,"power":"gas","years":[2022,2023,2024,2025],"kmL":12.5},"Sportage 油電 (2022+)":{"plo":100,"phi":120,"power":"hybrid","years":[2022,2023,2024,2025],"kmL":17.0},"EV6 (2022+)":{"plo":152,"phi":205,"power":"ev","years":[2022,2023,2024,2025],"kwh":15.5},"EV9 (2024+)":{"plo":232,"phi":288,"power":"ev","years":[2024,2025],"kwh":20.0},"Niro 油電 (2017-2022)":{"plo":72,"phi":88,"power":"hybrid","years":[2017,2018,2019,2020,2021,2022],"kmL":21.5},"Niro EV (2021+)":{"plo":118,"phi":135,"power":"ev","years":[2021,2022,2023,2024,2025],"kwh":15.0},"Cerato (2019-2023)":{"plo":58,"phi":78,"power":"gas","years":[2019,2020,2021,2022,2023],"kmL":15.0}},"BMW":{"1 Series (2015-2019)":{"plo":115,"phi":145,"power":"gas","years":[2015,2016,2017,2018,2019],"kmL":14.0},"2 Series Active Tourer (2015+)":{"plo":108,"phi":138,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":13.5},"3 Series F30 (2015-2019)":{"plo":155,"phi":205,"power":"gas","years":[2015,2016,2017,2018,2019],"kmL":13.5},"3 Series G20 (2019+)":{"plo":175,"phi":235,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":13.5},"5 Series G30 (2017+)":{"plo":215,"phi":295,"power":"gas","years":[2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":12.5},"X1 F48 (2016-2022)":{"plo":135,"phi":175,"power":"gas","years":[2016,2017,2018,2019,2020,2021,2022],"kmL":13.0},"X1 U11 (2023+)":{"plo":155,"phi":195,"power":"gas","years":[2023,2024,2025],"kmL":13.0},"X3 G01 (2018+)":{"plo":218,"phi":278,"power":"gas","years":[2018,2019,2020,2021,2022,2023,2024,2025],"kmL":12.0},"X3 xDrive30e (2020+)":{"plo":248,"phi":295,"power":"phev","years":[2020,2021,2022,2023,2024,2025],"kmL":15.0},"iX3 (2021+)":{"plo":225,"phi":272,"power":"ev","years":[2021,2022,2023,2024,2025],"kwh":17.0},"i4 (2022+)":{"plo":245,"phi":295,"power":"ev","years":[2022,2023,2024,2025],"kwh":16.0}},"Mercedes-Benz":{"A-Class (2016-2018)":{"plo":115,"phi":145,"power":"gas","years":[2016,2017,2018],"kmL":14.5},"A-Class (2019+)":{"plo":128,"phi":165,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":14.5},"C-Class W205 (2015-2020)":{"plo":155,"phi":215,"power":"gas","years":[2015,2016,2017,2018,2019,2020],"kmL":13.0},"C-Class W206 (2021+)":{"plo":188,"phi":255,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":12.8},"E-Class W213 (2016+)":{"plo":215,"phi":295,"power":"gas","years":[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":12.5},"GLC X253 (2016-2022)":{"plo":198,"phi":268,"power":"gas","years":[2016,2017,2018,2019,2020,2021,2022],"kmL":12.0},"GLC X254 (2023+)":{"plo":235,"phi":318,"power":"gas","years":[2023,2024,2025],"kmL":11.5},"EQA (2022+)":{"plo":195,"phi":238,"power":"ev","years":[2022,2023,2024,2025],"kwh":17.0},"EQB (2022+)":{"plo":212,"phi":258,"power":"ev","years":[2022,2023,2024,2025],"kwh":18.5},"EQE (2023+)":{"plo":275,"phi":338,"power":"ev","years":[2023,2024,2025],"kwh":16.0}},"Audi":{"A3 Sportback (2015-2020)":{"plo":118,"phi":155,"power":"gas","years":[2015,2016,2017,2018,2019,2020],"kmL":14.5},"A3 Sportback (2021+)":{"plo":155,"phi":205,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":14.0},"A4 (2016+)":{"plo":158,"phi":218,"power":"gas","years":[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":13.5},"A6 (2018+)":{"plo":205,"phi":285,"power":"gas","years":[2018,2019,2020,2021,2022,2023,2024,2025],"kmL":12.5},"Q3 (2019+)":{"plo":138,"phi":175,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":13.5},"Q5 (2017+)":{"plo":205,"phi":288,"power":"gas","years":[2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":12.0},"Q4 e-tron (2022+)":{"plo":168,"phi":218,"power":"ev","years":[2022,2023,2024,2025],"kwh":17.0},"e-tron (2019-2023)":{"plo":285,"phi":355,"power":"ev","years":[2019,2020,2021,2022,2023],"kwh":22.0}},"Volvo":{"XC40 (2018+)":{"plo":138,"phi":185,"power":"gas","years":[2018,2019,2020,2021,2022,2023,2024,2025],"kmL":13.5},"XC40 Recharge (2021+)":{"plo":168,"phi":215,"power":"ev","years":[2021,2022,2023,2024,2025],"kwh":18.0},"XC60 (2018+)":{"plo":168,"phi":235,"power":"gas","years":[2018,2019,2020,2021,2022,2023,2024,2025],"kmL":12.5},"XC60 PHEV (2018+)":{"plo":198,"phi":268,"power":"phev","years":[2018,2019,2020,2021,2022,2023,2024,2025],"kmL":16.0},"XC90 (2015+)":{"plo":248,"phi":338,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":11.0},"EX30 (2024+)":{"plo":138,"phi":168,"power":"ev","years":[2024,2025],"kwh":16.5}},"Lexus":{"UX 200 (2019+)":{"plo":95,"phi":118,"power":"gas","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":14.5},"UX 250h (2019+)":{"plo":118,"phi":148,"power":"hybrid","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":21.5},"NX 2nd Gen (2022+)":{"plo":155,"phi":198,"power":"hybrid","years":[2022,2023,2024,2025],"kmL":19.0},"RX 5th Gen (2023+)":{"plo":205,"phi":268,"power":"hybrid","years":[2023,2024,2025],"kmL":17.5},"ES 300h (2019+)":{"plo":175,"phi":228,"power":"hybrid","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":20.5},"RZ 450e (2023+)":{"plo":235,"phi":285,"power":"ev","years":[2023,2024,2025],"kwh":18.0},"IS 300h (2015+)":{"plo":148,"phi":188,"power":"hybrid","years":[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":19.0}},"Tesla":{"Model 3 (2019-2023)":{"plo":145,"phi":205,"power":"ev","years":[2019,2020,2021,2022,2023],"kwh":14.0},"Model 3 Highland (2024+)":{"plo":155,"phi":225,"power":"ev","years":[2024,2025],"kwh":14.0},"Model Y (2021-2023)":{"plo":158,"phi":228,"power":"ev","years":[2021,2022,2023],"kwh":15.5},"Model Y 2024+":{"plo":168,"phi":238,"power":"ev","years":[2024,2025],"kwh":15.0},"Model S (2015+)":{"plo":355,"phi":488,"power":"ev","years":[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"kwh":21.0},"Model X (2016+)":{"plo":388,"phi":525,"power":"ev","years":[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"kwh":24.0}},"BYD":{"Atto 3 (2023+)":{"plo":92,"phi":112,"power":"ev","years":[2023,2024,2025],"kwh":15.5},"Seal (2023+)":{"plo":95,"phi":138,"power":"ev","years":[2023,2024,2025],"kwh":14.0},"Dolphin (2023+)":{"plo":72,"phi":92,"power":"ev","years":[2023,2024,2025],"kwh":13.5},"Han EV (2023+)":{"plo":128,"phi":168,"power":"ev","years":[2023,2024,2025],"kwh":14.5}},"Foxtron":{"Model C (2023+)":{"plo":135,"phi":162,"power":"ev","years":[2023,2024,2025],"kwh":16.0}},"Nissan":{"Tiida (2015-2019)":{"plo":45,"phi":62,"power":"gas","years":[2015,2016,2017,2018,2019],"kmL":15.0},"Sentra 7th Gen (2020+)":{"plo":55,"phi":72,"power":"gas","years":[2020,2021,2022,2023,2024,2025],"kmL":15.2},"X-Trail 3rd Gen (2015-2021)":{"plo":75,"phi":98,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021],"kmL":12.5},"X-Trail e-Power (2022+)":{"plo":92,"phi":118,"power":"hybrid","years":[2022,2023,2024,2025],"kmL":18.5},"Leaf (2018-2024)":{"plo":108,"phi":138,"power":"ev","years":[2018,2019,2020,2021,2022,2023,2024],"kwh":14.5},"Kicks e-Power (2020+)":{"plo":68,"phi":88,"power":"hybrid","years":[2020,2021,2022,2023,2024,2025],"kmL":22.5},"Murano (2016-2020)":{"plo":118,"phi":148,"power":"gas","years":[2016,2017,2018,2019,2020],"kmL":11.5}},"Mitsubishi":{"Outlander 3rd Gen (2015-2021)":{"plo":88,"phi":115,"power":"gas","years":[2015,2016,2017,2018,2019,2020,2021],"kmL":12.0},"Outlander PHEV (2022+)":{"plo":118,"phi":142,"power":"phev","years":[2022,2023,2024,2025],"kmL":18.5},"Eclipse Cross (2018-2021)":{"plo":82,"phi":105,"power":"gas","years":[2018,2019,2020,2021],"kmL":13.0},"Eclipse Cross PHEV (2021+)":{"plo":100,"phi":122,"power":"phev","years":[2021,2022,2023,2024,2025],"kmL":16.0},"Colt Plus (2018+)":{"plo":50,"phi":65,"power":"gas","years":[2018,2019,2020,2021,2022,2023,2024,2025],"kmL":14.5},"Grand Lancer (2015-2018)":{"plo":45,"phi":60,"power":"gas","years":[2015,2016,2017,2018],"kmL":14.0}},"Subaru":{"Forester 4th Gen (2015-2018)":{"plo":72,"phi":95,"power":"gas","years":[2015,2016,2017,2018],"kmL":13.5},"Forester 5th Gen (2019+)":{"plo":85,"phi":115,"power":"hybrid","years":[2019,2020,2021,2022,2023,2024,2025],"kmL":14.5},"XV/Crosstrek (2017+)":{"plo":72,"phi":95,"power":"hybrid","years":[2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":15.5},"Outback (2015-2019)":{"plo":88,"phi":115,"power":"gas","years":[2015,2016,2017,2018,2019],"kmL":13.0},"Outback (2020+)":{"plo":100,"phi":128,"power":"gas","years":[2020,2021,2022,2023,2024,2025],"kmL":13.0},"Levorg (2021+)":{"plo":115,"phi":138,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":13.5}},"Peugeot":{"2008 (2020+)":{"plo":75,"phi":98,"power":"gas","years":[2020,2021,2022,2023,2024,2025],"kmL":14.0},"3008 (2017-2020)":{"plo":88,"phi":112,"power":"gas","years":[2017,2018,2019,2020],"kmL":13.0},"3008 (2021+)":{"plo":98,"phi":128,"power":"gas","years":[2021,2022,2023,2024,2025],"kmL":12.8},"5008 (2017+)":{"plo":105,"phi":135,"power":"gas","years":[2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":12.5},"e-2008 EV (2022+)":{"plo":112,"phi":138,"power":"ev","years":[2022,2023,2024,2025],"kwh":16.0}},"其他（手動輸入）":{"自行輸入車款":{"plo":30,"phi":500,"power":"gas","years":[2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"kmL":12.0}}};
+let condition='good', newPower='gas', touMode='2段';
+
+/* ── 初始化品牌選單 ── */
+(function(){
+  const sel=document.getElementById('f-brand');
+  Object.keys(CAR_DB).forEach(b=>{
+    const o=document.createElement('option');
+    o.value=b; o.textContent=b;
+    sel.appendChild(o);
+  });
+})();
+
+
+/* ── 新車品牌/車款聯動 ── */
+(function(){
+  const sel=document.getElementById('n-brand');
+  if(!sel) return;
+  Object.keys(NEW_CAR_DB).forEach(b=>{
+    const o=document.createElement('option');
+    o.value=b; o.textContent=b;
+    sel.appendChild(o);
+  });
+})();
+
+function onNewBrandChange(){
+  const brand=document.getElementById('n-brand').value;
+  const modelSel=document.getElementById('n-model');
+  modelSel.innerHTML='<option value="">— 請選車款 —</option>';
+  document.getElementById('n-auto-fill-info').style.display='none';
+  document.getElementById('n-manual-wrap').style.display='none';
+  if(!brand||!NEW_CAR_DB[brand]) return;
+  Object.keys(NEW_CAR_DB[brand]).forEach(m=>{
+    const o=document.createElement('option');
+    o.value=m;
+    const info=NEW_CAR_DB[brand][m];
+    const pwr={gas:'⛽',diesel:'⛽',hybrid:'⚡⛽',phev:'🔌⛽',ev:'🔋'}[info.power]||'';
+    const price=info.plo===info.phi?info.plo+'萬':info.plo+'–'+info.phi+'萬';
+    o.textContent=`${pwr} ${m}（${price}）`;
+    modelSel.appendChild(o);
+  });
+}
+
+function onNewModelChange(){
+  const brand=document.getElementById('n-brand').value;
+  const model=document.getElementById('n-model').value;
+  const isManual=(brand==='其他（手動輸入）');
+  document.getElementById('n-manual-wrap').style.display=isManual?'block':'none';
+  if(!brand||!model||!NEW_CAR_DB[brand]||!NEW_CAR_DB[brand][model]) return;
+  const info=NEW_CAR_DB[brand][model];
+
+  /* 動力類型 */
+  document.getElementById('f-power-new')||
+  setNewPower(info.power);
+  /* 切換動力面板 */
+  const pwrSel=document.querySelectorAll('#newPowerBtns .power-btn');
+  const pwrMap={gas:0,hybrid:1,ev:2};
+  pwrSel.forEach((b,i)=>b.classList.toggle('sel',i===(pwrMap[info.power]||0)));
+  newPower=info.power;
+  const isEV=(info.power==='ev');
+  document.getElementById('ev-settings').style.display=isEV?'block':'none';
+  document.getElementById('new-cons-wrap').style.display=(info.power==='gas'||info.power==='diesel')?'block':'none';
+  document.getElementById('new-hcons-wrap').style.display=(info.power==='hybrid')?'block':'none';
+  document.getElementById('new-econs-wrap').style.display=isEV?'block':'none';
+
+  /* 售價選單：依 plo/phi 生成選項 */
+  const priceSel=document.getElementById('s-nprice');
+  priceSel.innerHTML='';
+  const mid=Math.round((info.plo+info.phi)/2);
+  for(let p=Math.max(30,info.plo-5);p<=info.phi+5;p+=1){
+    const o=document.createElement('option');
+    o.value=p;
+    o.textContent=p+'萬';
+    if(p===info.plo) o.textContent+=`（官方最低）`;
+    else if(p===info.phi) o.textContent+=`（官方最高）`;
+    else if(p===mid&&info.plo!==info.phi) o.textContent+=`（建議中間）`;
+    priceSel.appendChild(o);
+  }
+  priceSel.value=mid;
+
+  /* 油耗/電耗 */
+  if(info.kmL){
+    const s=document.getElementById(info.power==='hybrid'?'s-nhcons':'s-ncons');
+    if(s){ addNewOptIfMissing(s,info.kmL,info.kmL+' km/L（自動帶入）'); s.value=info.kmL; }
+  }
+  if(info.kwh){
+    const s=document.getElementById('s-necons');
+    if(s){ addNewOptIfMissing(s,info.kwh,info.kwh+' kWh（官方電耗）'); s.value=info.kwh; }
+  }
+
+  /* 預設保養費 */
+  const maintMap={gas:1.5,diesel:1.5,hybrid:1.0,phev:1.2,ev:0.6};
+  const mSel=document.getElementById('s-nmaint');
+  if(mSel) mSel.value=maintMap[info.power]||0.6;
+
+  /* 預設殘值 */
+  const resMap={gas:12,diesel:10,hybrid:15,phev:13,ev:18};
+  const rSel=document.getElementById('s-nres');
+  if(rSel) rSel.value=resMap[info.power]||15;
+
+  /* 提示列 */
+  const pwr={gas:'汽油',diesel:'柴油',hybrid:'油電混合',phev:'插電PHEV',ev:'純電EV'}[info.power]||'';
+  const eff=info.kmL?`油耗 ${info.kmL} km/L`:info.kwh?`電耗 ${info.kwh} kWh/100km`:'';
+  const priceStr=info.plo===info.phi?`${info.plo}萬`:`${info.plo}–${info.phi}萬`;
+  document.getElementById('n-auto-fill-text').textContent=
+    `✅ 已帶入：${brand} ${model}｜${pwr}｜官方售價 ${priceStr}｜${eff}`;
+  document.getElementById('n-auto-fill-info').style.display='block';
+
+  save();
+}
+
+function addNewOptIfMissing(sel,val,txt){
+  const exists=[...sel.options].some(o=>Math.abs(parseFloat(o.value)-parseFloat(val))<0.1);
+  if(!exists){const o=document.createElement('option');o.value=val;o.textContent=txt;sel.appendChild(o);}
+}
+
+/* ── 在 calculate() 裡取得品牌/車款名稱 ── */
+function getNewCarName(){
+  const brand=document.getElementById('n-brand').value||'目標新車';
+  const model=document.getElementById('n-model').value||'';
+  if(brand==='其他（手動輸入）'){
+    const mb=document.getElementById('n-brand-manual');
+    const mm=document.getElementById('n-model-manual');
+    return (mb&&mb.value?mb.value:'新車')+' '+(mm&&mm.value?mm.value:'');
+  }
+  return brand+' '+model;
+}
+
+/* ── 品牌變更 ── */
+function onBrandChange(){
+  const brand=document.getElementById('f-brand').value;
+  const modelSel=document.getElementById('f-model');
+  modelSel.innerHTML='<option value="">— 請選車款 —</option>';
+  document.getElementById('f-year').innerHTML='<option value="">— 請先選車款 —</option>';
+  document.getElementById('f-buyprice').innerHTML='<option value="">— 選車款後帶入 —</option>';
+  document.getElementById('auto-fill-info').style.display='none';
+  if(!brand||!CAR_DB[brand]) return;
+  Object.keys(CAR_DB[brand]).forEach(m=>{
+    const o=document.createElement('option');
+    o.value=m;
+    const info=CAR_DB[brand][m];
+    const pwr={gas:'⛽',diesel:'⛽',hybrid:'⚡⛽',phev:'🔌⛽',ev:'🔋'}[info.power]||'';
+    o.textContent=pwr+' '+m;
+    modelSel.appendChild(o);
+  });
+}
+
+/* ── 車款變更 ── */
+function onModelChange(){
+  const brand=document.getElementById('f-brand').value;
+  const model=document.getElementById('f-model').value;
+  if(!brand||!model||!CAR_DB[brand]||!CAR_DB[brand][model]) return;
+  const info=CAR_DB[brand][model];
+
+  /* 年份選單 */
+  const yearSel=document.getElementById('f-year');
+  yearSel.innerHTML='<option value="">— 請選年份 —</option>';
+  const now=new Date().getFullYear();
+  [...info.years].reverse().forEach(y=>{
+    if(y>now) return;
+    const o=document.createElement('option');
+    o.value=y; o.textContent=y+'年式';
+    yearSel.appendChild(o);
+  });
+  /* 預設第一個年份 */
+  if(yearSel.options.length>1) yearSel.selectedIndex=1;
+
+  /* 動力類型自動選 */
+  document.getElementById('f-power').value=info.power;
+
+  /* 油耗/電耗自動填 s-cons */
+  if(info.kmL){
+    const cs=document.getElementById('s-cons');
+    if(cs){ const v=info.kmL.toFixed(1); cs.value=v; if(!cs.value) addOptIfMissing(cs,v,v+' km/L（自動帶入）'); cs.value=v; } }
+  if(info.kwh){
+    const es=document.getElementById('s-necons');
+    if(es){ const v=info.kwh.toFixed(1); if(!es.value) addOptIfMissing(es,v,v+' kWh（自動帶入）'); es.value=v; } }
+
+  onYearChange();
+  updateAutoFillInfo(brand, model, info);
+}
+
+function addOptIfMissing(sel,val,txt){
+  const exists=[...sel.options].some(o=>parseFloat(o.value)===parseFloat(val));
+  if(!exists){const o=document.createElement('option');o.value=val;o.textContent=txt;sel.appendChild(o);}
+}
+
+/* ── 年份變更 → 計算售價 ── */
+function onYearChange(){
+  const brand=document.getElementById('f-brand').value;
+  const model=document.getElementById('f-model').value;
+  const year=parseInt(document.getElementById('f-year').value)||0;
+  if(!brand||!model||!year||!CAR_DB[brand]||!CAR_DB[brand][model]) return;
+  const info=CAR_DB[brand][model];
+  const now=new Date().getFullYear();
+  const age=now-year;
+  /* 依年份估算當時售價區間 */
+  const pMid=(info.plo+info.phi)/2;
+  const yearAdj=age<=1?1.0:age<=2?0.97:age<=3?0.95:age<=4?0.93:0.90;
+  const plo=Math.round(info.plo*yearAdj);
+  const phi=Math.round(info.phi*yearAdj);
+  /* 填售價選單 */
+  const bpSel=document.getElementById('f-buyprice');
+  bpSel.innerHTML='';
+  for(let p=Math.max(10,plo-10);p<=phi+15;p+=1){
+    const o=document.createElement('option');
+    o.value=p; o.textContent=p+' 萬';
+    if(p===Math.round(pMid*yearAdj)) o.textContent+=`（${year}年式建議中間價）`;
+    else if(p===plo) o.textContent+=`（官方最低）`;
+    else if(p===phi) o.textContent+=`（官方最高）`;
+    bpSel.appendChild(o);
+  }
+  bpSel.value=Math.round(pMid*yearAdj);
+  estimateValue();
+  save();
+}
+
+/* ── 自動帶入提示 ── */
+function updateAutoFillInfo(brand,model,info){
+  const box=document.getElementById('auto-fill-info');
+  const txt=document.getElementById('auto-fill-text');
+  const pwr={gas:'汽油',diesel:'柴油',hybrid:'油電混合',phev:'插電混合PHEV',ev:'純電EV'}[info.power]||'';
+  const eff=info.kmL?`油耗 ${info.kmL} km/L`:info.kwh?`電耗 ${info.kwh} kWh/100km`:'';
+  txt.textContent=`✅ 已自動帶入：${brand} ${model}｜${pwr}｜官方售價 ${info.plo}–${info.phi} 萬｜${eff}`;
+  box.style.display='block';
+}
+
+/* ── 導覽 ── */
+function goStep(n){
+  document.querySelectorAll('.section').forEach((s,i)=>{
+    s.classList.toggle('active',i===n-1);
+  });
+  document.querySelectorAll('.step-tab').forEach((t,i)=>{
+    t.classList.toggle('active',i===n-1);
+    t.classList.toggle('done', i<n-1);
+    document.getElementById('sn'+(i+1)).textContent = i<n-1?'✓':(i+1);
+  });
+  if(n===2) estimateValue();
+  if(n===5) calculate();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── 車況選擇 ── */
+function setCond(c){
+  condition=c;
+  document.querySelectorAll('.cond-btn').forEach(b=>b.classList.remove('sel'));
+  event.currentTarget.classList.add('sel');
+  estimateValue();
+  save();
+}
+
+/* ── 新車動力選擇 ── */
+function setNewPower(p){
+  newPower=p;
+  document.querySelectorAll('#newPowerBtns .power-btn').forEach(b=>b.classList.remove('sel'));
+  event.currentTarget.classList.add('sel');
+  const isEV=(p==='ev'), isHybrid=(p==='hybrid'), isGas=(p==='gas'||p==='fuel');
+  document.getElementById('ev-settings').style.display=isEV?'block':'none';
+  document.getElementById('new-cons-wrap').style.display=(isGas)?'block':'none';
+  document.getElementById('new-hcons-wrap').style.display=isHybrid?'block':'none';
+  document.getElementById('new-econs-wrap').style.display=isEV?'block':'none';
+  /* 預設保養費 */
+  const maint=isEV?0.6:isHybrid?1.0:1.5;
+  document.getElementById('s-nmaint').value=maint;
+
+  save();
+}
+
+function setTOU(m){
+  touMode=m;
+  const on='#1D4ED8',off='var(--border)';
+  ['2段','3段'].forEach(k=>{
+    const btn=document.getElementById('tou'+k[0]+'-btn');
+    const sel=(k===m);
+    btn.style.background=sel?on:'#fff';
+    btn.style.color=sel?'#fff':'var(--muted)';
+    btn.style.borderColor=sel?on:off;
+  });
+  document.getElementById('tou-desc').textContent=
+    m==='2段'?'離峰 $2.06（夏）/$1.99（非夏）・尖峰 $5.16/$4.93':
+              '離峰 $2.06（夏）/$1.99（非夏）・尖峰 $7.13（夏16–22時）';
+  save();
+}
+
+/* ── 滑桿顯示更新 ── */
+function updDisp(id,val){
+  const e=document.getElementById(id); if(e) e.textContent=val;
+}
+function updSellVal(v){
+  const high=parseFloat((document.getElementById('val-high').textContent||'999').replace('萬',''))||999;
+  document.getElementById('val-warn').style.display=
+    parseFloat(v)>high?'block':'none';
+}
+
+/* ── 中古估值 ── */
+function estimateValue(){
+  const buyPrice=parseFloat(document.getElementById('f-buyprice').value)||0;
+  const yearVal =parseInt(document.getElementById('f-year').value)||0;
+  const mileage =parseFloat(document.getElementById('f-mileage').value)||0;
+  const power   =document.getElementById('f-power').value;
+  const warranty=document.getElementById('f-warranty').value;
+  const grade   =document.getElementById('f-grade').value;
+  if(!buyPrice||!yearVal) return;
+
+  const age=new Date().getFullYear()-yearVal;
+
+  /* 年折舊率 */
+  const depRates={gas:[0,0.18,0.14,0.12,0.10,0.09,0.08,0.07,0.06,0.05,0.05],
+                  diesel:[0,0.16,0.13,0.11,0.09,0.08,0.07,0.06,0.05,0.05,0.05],
+                  hybrid:[0,0.15,0.12,0.10,0.09,0.08,0.07,0.06,0.06,0.05,0.05],
+                  phev:[0,0.17,0.13,0.11,0.10,0.09,0.08,0.07,0.06,0.05,0.05],
+                  ev:[0,0.20,0.15,0.12,0.11,0.10,0.09,0.08,0.07,0.06,0.06]};
+  const rates=depRates[power]||depRates.gas;
+  let residual=buyPrice;
+  for(let i=0;i<Math.min(age,10);i++) residual*=(1-(rates[i+1]||0.05));
+  if(age>10) residual*=Math.pow(0.95,age-10);
+
+  /* 里程修正 */
+  const avgKm=age*15000;
+  const kmFactor=mileage<avgKm*0.7?1.05:mileage<avgKm?1.0:mileage<avgKm*1.3?0.95:mileage<avgKm*1.6?0.90:0.83;
+
+  /* 車況修正 */
+  const condFactor={excellent:1.08,good:1.0,fair:0.90,poor:0.78}[condition]||1.0;
+
+  /* 配備/保固加成 */
+  const gradeFactor={top:1.04,mid:1.0,base:0.97}[grade]||1.0;
+  const warFactor=warranty==='yes'?1.05:1.0;
+
+  const base=residual*kmFactor*condFactor*gradeFactor*warFactor;
+  const low=Math.max(base*0.82, buyPrice*0.05);
+  const mid=Math.max(base*0.95, low*1.05);
+  const high=Math.max(base*1.10, mid*1.05);
+
+  document.getElementById('val-low').textContent=low.toFixed(1)+'萬';
+  document.getElementById('val-mid').textContent=mid.toFixed(1)+'萬';
+  document.getElementById('val-high').textContent=high.toFixed(1)+'萬';
+  document.getElementById('vf-age').textContent=age+'年';
+  document.getElementById('vf-km').textContent=(kmFactor>1?'+':'')+(((kmFactor-1)*100).toFixed(0))+'%';
+  document.getElementById('vf-cond').textContent=(condFactor>1?'+':'')+(((condFactor-1)*100).toFixed(0))+'%';
+  document.getElementById('vf-warranty').textContent=warFactor>1?'+5%':'—';
+
+  /* 動態填充出售估值選單 */
+  const sel=document.getElementById('sell-val-slider');
+  sel.innerHTML='';
+  // 生成選項：從 low*0.8 到 high*1.15，步距 1萬
+  const minV=Math.max(5,Math.floor(low*0.8));
+  const maxV=Math.ceil(high*1.15);
+  for(let v=minV;v<=maxV;v++){
+    const o=document.createElement('option');
+    o.value=v; o.textContent=v+' 萬';
+    if(Math.abs(v-parseFloat(mid.toFixed(0)))<1) o.selected=true;
+    sel.appendChild(o);
+  }
+  // 加特殊標記
+  Array.from(sel.options).forEach(o=>{
+    const v=parseFloat(o.value);
+    if(Math.abs(v-parseFloat(low.toFixed(0)))<1) o.textContent=v+' 萬（保守，車商收購參考）';
+    else if(Math.abs(v-parseFloat(mid.toFixed(0)))<1) o.textContent=v+' 萬（建議掛牌）★';
+    else if(Math.abs(v-parseFloat(high.toFixed(0)))<1) o.textContent=v+' 萬（樂觀，條件佳）';
+  });
+  updSellVal(sel.value);
+}
+
+/* ── 計算 EV 年電費 ── */
+function calcEVcost(km,ec,op,mode){
+  const kwh_mo=km*ec/100/12, onr=1-op;
+  const SM=4,NM=8;
+  const TOU={'2段':{sp:5.16,so:2.06,nsp:4.93,nso:1.99},
+              '3段':{sp:7.13,shp:4.69,so:2.06,nshp:4.48,nso:1.99}};
+  const t=TOU[mode];
+  let s,ns;
+  if(mode==='2段'){
+    s=kwh_mo*(onr*t.sp+op*t.so)*SM;
+    ns=kwh_mo*(onr*t.nsp+op*t.nso)*NM;
+  } else {
+    s=kwh_mo*(onr*0.4*t.sp+onr*0.6*t.shp+op*t.so)*SM;
+    ns=kwh_mo*(onr*t.nshp+op*t.nso)*NM;
+  }
+  return (s+ns)/10000;
+}
+
+/* ── 主計算 ── */
+function calculate(){
+  const sell   =parseFloat(document.getElementById('sell-val-slider').value)||50;
+  const km     =parseFloat(document.getElementById('s-km').value)||42000;
+  const cons   =parseFloat(document.getElementById('s-cons').value)||11.8;
+  const fuel   =parseFloat(document.getElementById('s-fuel').value)||32;
+  const cm     =parseFloat(document.getElementById('s-cmaint').value)||1.82;
+  const nprice =parseFloat(document.getElementById('s-nprice').value)||100;
+  const nmaint =parseFloat(document.getElementById('s-nmaint').value)||0.6;
+  const nres   =parseFloat(document.getElementById('s-nres').value)||15;
+  const ncons  =parseFloat(document.getElementById('s-ncons').value)||12;
+  const nhcons =parseFloat(document.getElementById('s-nhcons').value)||18;
+  const necons =parseFloat(document.getElementById('s-necons').value)||16;
+  const op     =parseFloat(document.getElementById('s-offpeak').value)/100||0.85;
+  const chg    =parseFloat(document.getElementById('s-charger').value)||3;
+  const oldBrand=document.getElementById('f-brand').value||'現有車';
+  const oldModel=document.getElementById('f-model').value||'';
+  const newBrand=getNewCarName().split(' ')[0]||'目標新車';
+  const newModel=getNewCarName().split(' ').slice(1).join(' ')||'';
+
+  /* 固定 */
+  const TIRE_OLD=17.3,TIRE_NEW=newPower==='ev'?25.2:18.5;
+  const INS_OLD=17.4,INS_NEW=nprice>150?30:nprice>100?24:20;
+  const TAX_OLD=8.9,TAX_NEW=newPower==='ev'?2.2:8.5;
+  const OLD_RES=8;
+  const gap=nprice-sell+chg+0.5;
+
+  /* 能源費 */
+  const oldFuelYr=km/cons*fuel/10000;
+  const oldFuel10=oldFuelYr*10;
+  let newEneYr,newEne10,newPerKm;
+  if(newPower==='ev'){
+    newEneYr=calcEVcost(km,necons,op,touMode);
+    newPerKm=newEneYr*10000/km;
+  } else if(newPower==='hybrid'){
+    newEneYr=km/nhcons*fuel/10000;
+    newPerKm=fuel/nhcons;
+  } else {
+    newEneYr=km/ncons*fuel/10000;
+    newPerKm=fuel/ncons;
+  }
+  newEne10=newEneYr*10;
+  const oldPerKm=fuel/cons;
+
+  /* 保養 */
+  const cm10=cm*10, nm10=nmaint*10;
+
+  /* 總計 */
+  const oldTot=oldFuel10+cm10+TIRE_OLD+INS_OLD+TAX_OLD-OLD_RES;
+  const newTot=gap+newEne10+nm10+TIRE_NEW+INS_NEW+TAX_NEW-nres;
+  const saving=oldTot-newTot;
+  const annNet=(oldFuelYr+cm)-(newEneYr+nmaint)-(TIRE_NEW-TIRE_OLD)/10-(INS_NEW-INS_OLD)/10;
+  const beYrs=annNet>0?(gap-(nres-OLD_RES))/annNet:99;
+  const beYr=beYrs<30?String(new Date().getFullYear()+Math.ceil(beYrs)):'—';
+
+  /* ── 更新 UI ── */
+  const fw=(n,d=1)=>isNaN(n)?'—':n.toFixed(d)+'萬';
+  const upd=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+
+  upd('res-title',`${oldBrand} ${oldModel} → ${newBrand} ${newModel}`);
+  document.getElementById('th-old').textContent=`${oldBrand} ${oldModel}`;
+  document.getElementById('th-new').textContent=`${newBrand} ${newModel}`;
+  document.getElementById('bf-head-l').textContent=`${oldBrand} ${oldModel}`;
+  document.getElementById('bf-head-r').textContent=`${newBrand} ${newModel}`;
+  upd('r-gap',    fw(gap));
+  upd('r-old-tot',fw(oldTot));
+  upd('r-new-tot',fw(newTot));
+  upd('r-saving', (saving>0?'省':'多')+fw(Math.abs(saving)));
+  upd('r-be',     beYrs<30?beYrs.toFixed(1)+'年':'難回本');
+  upd('r-esave-yr',fw(oldFuelYr-newEneYr));
+  upd('r-perkm',  '$'+(oldPerKm-newPerKm).toFixed(2)+'/km');
+
+  /* 明細 */
+  const rows=[
+    {n:'換車成本',     o:0,          ne:gap,      neg:true},
+    {n:'能源費（10年）',o:oldFuel10,  ne:newEne10, neg:false},
+    {n:'保養維修（10年）',o:cm10,     ne:nm10,     neg:false},
+    {n:'輪胎費（10年）',o:TIRE_OLD,   ne:TIRE_NEW, neg:true},
+    {n:'保險費（10年）',o:INS_OLD,    ne:INS_NEW,  neg:true},
+    {n:'稅費（10年）',  o:TAX_OLD,    ne:TAX_NEW,  neg:false},
+    {n:'殘值（扣）',    o:-OLD_RES,   ne:-nres,    neg:false},
+  ];
+  const grn='color:#15803D;font-weight:700',red='color:#B91C1C;font-weight:700';
+  const tbody=document.getElementById('detail-tbody');
+  tbody.innerHTML=rows.map((r,i)=>{
+    const diff=r.o-r.ne;
+    const dc=r.neg?(diff<0?grn:red):(diff>0?grn:red);
+    const dtext=Math.abs(diff)<0.05?'持平':(r.n==='換車成本'?'多'+fw(gap):r.n==='殘值（扣）'?'多回'+fw(Math.abs(diff)):(diff>0?'省':'多')+fw(Math.abs(diff)));
+    const bg=i%2===0?'background:#FAFBFD':'';
+    return `<tr style="${bg}"><td style="padding:10px 14px;border-bottom:1px solid var(--border)">${r.n}</td>`+
+      `<td style="padding:10px 14px;border-bottom:1px solid var(--border);text-align:right;color:#B45309;font-weight:700">${r.o===0?'—':fw(r.o)}</td>`+
+      `<td style="padding:10px 14px;border-bottom:1px solid var(--border);text-align:right;color:var(--blue);font-weight:700">${fw(r.ne)}</td>`+
+      `<td style="padding:10px 14px;border-bottom:1px solid var(--border);text-align:right;${dc}">${dtext}</td></tr>`;
+  }).join('')+
+  `<tr style="background:#F1F5F9"><td style="padding:10px 14px;font-weight:700">10年總計</td>`+
+  `<td style="padding:10px 14px;text-align:right;color:#B45309;font-weight:800">${fw(oldTot)}</td>`+
+  `<td style="padding:10px 14px;text-align:right;color:var(--blue);font-weight:800">${fw(newTot)}</td>`+
+  `<td style="padding:10px 14px;text-align:right;${saving>0?grn:red}">${saving>0?'省':'多'}${fw(Math.abs(saving))}</td></tr>`;
+
+  /* 蝴蝶圖 */
+  const bfItems=[
+    {n:'能源費',o:oldFuel10,ne:newEne10},
+    {n:'保養費',o:cm10,ne:nm10},
+    {n:'輪胎費',o:TIRE_OLD,ne:TIRE_NEW},
+    {n:'保險費',o:INS_OLD,ne:INS_NEW},
+    {n:'稅費',o:TAX_OLD,ne:TAX_NEW},
+  ];
+  const mx=Math.max(...bfItems.map(b=>Math.max(b.o,b.ne)));
+  document.getElementById('butterfly-chart').innerHTML=bfItems.map(b=>{
+    const po=Math.min(100,b.o/mx*100).toFixed(1);
+    const pn=Math.min(100,b.ne/mx*100).toFixed(1);
+    const diff=b.o-b.ne;
+    const dc=diff>0?'#15803D':'#B91C1C';
+    const dt=Math.abs(diff)<0.05?'持平':(diff>0?'省':'多')+fw(Math.abs(diff));
+    return `<div style="display:grid;grid-template-columns:100px 1fr 10px 1fr 100px;align-items:center;gap:6px;margin-bottom:10px">
+      <div style="text-align:right"><div style="font-size:14px;font-weight:700;color:var(--ink)">${b.n}</div><div style="font-size:15px;font-weight:800;color:#B45309">${fw(b.o)}</div></div>
+      <div style="height:34px;background:#F1F5F9;border-radius:6px;overflow:hidden;position:relative"><div style="position:absolute;right:0;top:0;bottom:0;width:${po}%;background:#B45309;border-radius:6px 0 0 6px;min-width:3px"></div></div>
+      <div style="width:2px;height:34px;background:var(--border);margin:0 auto"></div>
+      <div style="height:34px;background:#F1F5F9;border-radius:6px;overflow:hidden;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:${pn}%;background:var(--blue);border-radius:0 6px 6px 0;min-width:3px"></div></div>
+      <div style="text-align:left"><div style="font-size:14px;font-weight:700;color:var(--ink)">&nbsp;</div><div style="font-size:15px;font-weight:800;color:var(--blue)">${fw(b.ne)}</div></div>
+    </div><div style="text-align:center;font-size:13px;font-weight:700;color:${dc};margin-bottom:6px">${dt}</div>`;
+  }).join('');
+
+  /* EV三方案 */
+  const isEV=(newPower==='ev');
+  document.getElementById('ev-three-plans').style.display=isEV?'block':'none';
+  if(isEV){
+    const fastEVyr=km*necons/100*7/10000;
+    const gapFast=nprice-sell+0.5;
+    const cTot=gapFast+fastEVyr*10+nm10+TIRE_NEW+INS_NEW+TAX_NEW-nres;
+    const annFast=(oldFuelYr+cm)-(fastEVyr+nmaint)-(TIRE_NEW-TIRE_OLD)/10-(INS_NEW-INS_OLD)/10;
+    const beFast=annFast>0?(gapFast-(nres-OLD_RES))/annFast:99;
+    upd('plan-a-tot',fw(oldTot)); upd('pa-fuel-yr',fw(oldFuelYr)); upd('pa-perkm','$'+oldPerKm.toFixed(2)+'/km');
+    upd('plan-b-tot',fw(newTot)); upd('pb-gap',fw(gap)); upd('pb-ev-yr',fw(newEneYr));
+    upd('pb-perkm','$'+newPerKm.toFixed(2)+'/km'); upd('pb-be',beYrs<30?beYrs.toFixed(1)+'年':'—');
+    upd('plan-c-tot',fw(cTot)); upd('pc-gap',fw(gapFast)); upd('pc-ev-yr',fw(fastEVyr));
+    upd('pc-perkm','$'+(fastEVyr*10000/km).toFixed(2)+'/km'); upd('pc-be',beFast<30?beFast.toFixed(1)+'年':'—');
+  }
+
+  /* 建議文字 */
+  let advice='';
+  if(saving>0&&beYrs<5) advice=`✅ 財務效益顯著！換購 ${newBrand}${newModel} 可在 ${beYrs.toFixed(1)} 年內回本，10年共省下約 ${fw(saving)}，是相當划算的換車時機。`;
+  else if(saving>0&&beYrs<8) advice=`✅ 換車在 ${beYrs.toFixed(1)} 年後開始省錢，10年省下 ${fw(saving)}，長期效益正向，建議換購。`;
+  else if(saving>0) advice=`⚠️ 換車財務效益存在，但損益平衡需 ${beYrs.toFixed(1)} 年，建議評估年均里程是否足夠（里程越高，能源節省越多）。`;
+  else advice=`❌ 依目前參數，換車在 10 年內不符合財務效益（多支出 ${fw(Math.abs(saving))}）。建議調整目標車款售價，或提高年均里程再重新試算。`;
+  document.getElementById('final-advice').textContent=advice;
+}
+
+/* ── localStorage ── */
+function save(){
+  try{
+    const d={
+      brand:document.getElementById('f-brand').value,
+      model:document.getElementById('f-model').value,
+      year:document.getElementById('f-year').value,
+      buyprice:document.getElementById('f-buyprice').value,
+      mileage:document.getElementById('f-mileage').value,
+      power:document.getElementById('f-power').value,
+      warranty:document.getElementById('f-warranty').value,
+      grade:document.getElementById('f-grade').value,
+      note:document.getElementById('f-note').value,
+      condition,
+      km:document.getElementById('s-km').value,
+      cons:document.getElementById('s-cons').value,
+      fuel:document.getElementById('s-fuel').value,
+      cmaint:document.getElementById('s-cmaint').value,
+      sellVal:document.getElementById('sell-val-slider').value,
+      nbrand:document.getElementById('n-brand').value,
+      nmodel:document.getElementById('n-model').value,
+      'n-brand-manual':(document.getElementById('n-brand-manual')||{}).value||'',
+      'n-model-manual':(document.getElementById('n-model-manual')||{}).value||'',
+      nprice:document.getElementById('s-nprice').value,
+      ncons:document.getElementById('s-ncons').value,
+      nhcons:document.getElementById('s-nhcons').value,
+      necons:document.getElementById('s-necons').value,
+      nmaint:document.getElementById('s-nmaint').value,
+      nres:document.getElementById('s-nres').value,
+      offpeak:document.getElementById('s-offpeak').value,
+      charger:document.getElementById('s-charger').value,
+      newPower, touMode
+    };
+    localStorage.setItem(STORE,JSON.stringify(d));
+  }catch(e){}
+}
+
+function load(){
+  try{
+    const raw=localStorage.getItem(STORE);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!==undefined)e.value=v;};
+    if(d.brand){ set('f-brand',d.brand); onBrandChange(); }
+    if(d.model){ set('f-model',d.model); onModelChange(); }
+    if(d.year){ set('f-year',d.year); onYearChange(); }
+    if(d.buyprice) set('f-buyprice',d.buyprice);
+    set('f-mileage',d.mileage);
+    set('f-power',d.power); set('f-warranty',d.warranty);
+    set('f-grade',d.grade); set('f-note',d.note);
+    if(d.condition){condition=d.condition;document.querySelectorAll('.cond-btn').forEach(b=>b.classList.remove('sel'));const map={excellent:0,good:1,fair:2,poor:3};const idx=map[d.condition]||1;const btns=document.querySelectorAll('.cond-btn');if(btns[idx])btns[idx].classList.add('sel');}
+    set('s-km',d.km);
+    set('s-cons',d.cons);
+    set('s-fuel',d.fuel);
+    set('s-cmaint',d.cmaint);
+    if(d.sellVal){ setTimeout(()=>{ set('sell-val-slider',d.sellVal); updSellVal(d.sellVal); },100); }
+    if(d.nbrand){ set('n-brand',d.nbrand); onNewBrandChange(); }
+    if(d.nmodel){ set('n-model',d.nmodel); onNewModelChange(); }
+    if(d['n-brand-manual']) { const e=document.getElementById('n-brand-manual'); if(e) e.value=d['n-brand-manual']; }
+    if(d['n-model-manual']) { const e=document.getElementById('n-model-manual'); if(e) e.value=d['n-model-manual']; }
+    set('s-nprice',d.nprice);
+    set('s-ncons',d.ncons);
+    set('s-nhcons',d.nhcons);
+    set('s-necons',d.necons);
+    set('s-nmaint',d.nmaint);
+    set('s-nres',d.nres);
+    set('s-offpeak',d.offpeak);
+    set('s-charger',d.charger);
+    if(d.newPower){newPower=d.newPower;setNewPower(d.newPower);}
+    if(d.touMode) setTOU(d.touMode);
+  }catch(e){}
+}
+
+/* ── 初始化 ── */
+window.addEventListener('DOMContentLoaded',function(){
+  load();
+  estimateValue();
+});
+</script>
+</body>
+</html>
